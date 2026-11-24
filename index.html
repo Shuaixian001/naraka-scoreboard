@@ -857,6 +857,12 @@
   .lp-export-fields .lp-export-inline { display: flex; align-items: center; gap: 4px; margin-top: 3px; }
   .lp-export-fields .lp-export-inline input { width: 62px; margin-top: 0; }
   .lp-export-note { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 8px; }
+  .lp-export-audit {
+    font-size: 12px; line-height: 1.6; margin-bottom: 8px; padding: 6px 9px;
+    border-radius: 7px; background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  }
+  .lp-export-audit b { color: var(--text); }
+  .lp-export-audit .lp-audit-warn { color: var(--accent); }
   .lp-export-text {
     width: 100%; box-sizing: border-box; display: block;
     min-height: 260px; height: min(52vh, 520px); resize: vertical;
@@ -2393,7 +2399,7 @@
         <b>赛前分组与顺位</b>
         <span class="muted" id="bp-setup-summary"></span>
       </div>
-      <span class="bp-setup-hint">先选局次，分好组并确认顺位，再开始当局 BP。</span>
+      <span class="bp-setup-hint" id="bp-setup-hint">先选局次，分好组并确认顺位，再开始当局 BP。</span>
       <span class="grow"></span>
       <button type="button" class="primary" id="bp-start-btn" onclick="startBpDraft()">开始当局 BP</button>
     </div>
@@ -2413,8 +2419,14 @@
             <option value="none">无限制</option>
           </select>
         </label>
-        <label class="bpw-only-solo">单排每人每英雄上限
+        <label class="bpw-only-solo">单排每人每英雄上限（0 = 不限）
           <input id="bpw-set-solo-limit" type="number" min="0" max="10" step="1" onchange="bpSaveSettings()">
+        </label>
+        <label class="bpw-only-solo">单排重复限制
+          <select id="bpw-set-solo-max-twice" onchange="bpSaveSettings()">
+            <option value="1">按 NBPL：最多 1 名英雄使用 2 局</option>
+            <option value="0">不限：同一英雄可重复使用</option>
+          </select>
         </label>
         <label class="bpw-only-solo">单排当日最少不同英雄
           <input id="bpw-set-solo-min-distinct" type="number" min="0" max="8" step="1" onchange="bpSaveSettings()">
@@ -2435,8 +2447,8 @@
         </div>
         <div class="bpw-cost-note">同一组同时选择，组内不互相加价；后续组按该英雄已完成的选择次数 + 本次查表。</div>
       </div>
-      <div class="bpw-settings-tip bpw-only-solo">积分制：单排至少 3 名不同英雄。赛点制：单排至少 5 名不同英雄。</div>
-      <div class="bpw-settings-tip bpw-only-trio">积分制：三排从 0 分开始。赛点制：三排从 5 分开始。英雄分表可直接修改。</div>
+      <div class="bpw-settings-tip bpw-only-solo">BP 方式选「无限制」时，英雄分和单排英雄限制都不生效。其余模式：积分制单排至少 3 名不同英雄，赛点制至少 5 名。</div>
+      <div class="bpw-settings-tip bpw-only-trio">BP 方式选「无限制」时不扣英雄分、不限跨队重复。其余模式：积分制三排从 0 分开始，赛点制从 5 分开始，英雄分表可直接修改。</div>
     </div>
     <div class="bpw-layout">
       <aside class="bpw-col bpw-left">
@@ -2886,6 +2898,7 @@
     <div class="lp-export-note hidden" id="lp-export-note-wiki">
       标准 MediaWiki 表格，保留当前名次、并列和赛点冠军；粘贴到任意 Liquipedia 页面即可。队名和选手名沿用赛事数据。
     </div>
+    <div class="lp-export-audit hidden" id="lp-export-audit"></div>
     <textarea id="lp-export-text" class="lp-export-text" readonly spellcheck="false" data-noi18n></textarea>
     <div class="modal-actions">
       <button class="ghost" onclick="lpExportDownload()">下载 .txt</button>
@@ -3119,7 +3132,7 @@ const JCUP_OVERSEAS_TEAM_LOGOS = {
 const JCUP_OVERSEAS_SOLO = [
   { name: 'RUE.Godzzz', team: 'RUE', group: 'A' },
   { name: 'VN84.LyPolaris', team: 'VN84', group: 'A' },
-  { name: 'BWG.Bgreen', team: 'BWG', group: 'A' },
+  { name: 'BWG.Bgeen', team: 'BWG', group: 'A' },
   { name: 'Zen.zay', team: 'Zen', group: 'A' },
   { name: '7oo.Choice', team: '7oo', group: 'B' },
   { name: 'OWN.Zell', team: 'OWN', group: 'B' },
@@ -3883,7 +3896,11 @@ function normalize(ev) {
   }).map(function(t) { return { name: t.name, color: normHex(t.color) }; });
 
   ev.competitors.forEach(function(c) {
+    if (c.name === 'BWG.Bgreen') c.name = 'BWG.Bgeen';
     if (!Array.isArray(c.members)) c.members = [];
+    if (c.members.indexOf('Bgreen') !== -1) {
+      c.members = c.members.map(function(m) { return m === 'Bgreen' ? 'Bgeen' : m; });
+    }
     // 官方队标存赛季静态路径；自定义上传仍存 data URL
     c.logo = normalizeLogoValue(c.logo);
     c.group = (typeof c.group === 'string' && c.group.trim()) ? c.group.trim() : null;
@@ -5503,8 +5520,13 @@ function bpTrioTeamList(ev, m) {
   });
   return out;
 }
+/* 只有「顺位选择」才用分组；全局选择 / 无限制时所有队伍视为同一组 */
+function bpGroupingApplies(ev) {
+  return !!ev && !!ev.bp && !!ev.bp.cfg && ev.bp.cfg.scope === 'order';
+}
 function bpTrioRounds(ev, m) {
   const teams = bpTrioTeamList(ev, m);
+  if (!bpGroupingApplies(ev)) return teams.length ? [teams] : [];
   const teamSet = Object.create(null);
   teams.forEach(function(id) { teamSet[id] = 1; });
   const covered = Object.create(null);
@@ -5622,11 +5644,11 @@ function bpGroupBoardData(ev, m) {
   if (ev.mode === 'solo') bpSortSoloIds(ev, unassigned);
   return { count: count, parts: parts, byId: byId, groups: groups, unassigned: unassigned, placements: bpWudaoPlacements(ev) };
 }
-function bpGcardHTML(c, placements, showRank) {
+function bpGcardHTML(c, placements, showRank, noDrag) {
   if (!c) return '';
   const rank = placements[c.id];
-  return '<div class="bpw-gcard" draggable="true" data-noi18n' +
-    ' ondragstart="bpGroupDragStart(event,\'' + jsq(c.id) + '\')">' +
+  return '<div class="bpw-gcard" data-noi18n' +
+    (noDrag ? '' : ' draggable="true" ondragstart="bpGroupDragStart(event,\'' + jsq(c.id) + '\')"') + '>' +
     '<span class="nm">' + esc(c.name) + '</span>' +
     (showRank && rank != null ? '<span class="rank">' + (LANG === 'en' ? 'MA ' : '武') + rank + '</span>' : '') +
     '</div>';
@@ -5640,6 +5662,19 @@ function bpRenderGroupBoard(ev) {
   const showRank = ev.mode === 'solo';
   const en = LANG === 'en';
   const unit = ev.mode === 'solo' ? (en ? 'players' : '人') : (en ? 'teams' : '队');
+  if (!bpGroupingApplies(ev)) {
+    const parts = bpOrderedParticipants(ev, m);
+    const hint = en
+      ? 'Global / No restriction: no groups; every ' + (ev.mode === 'solo' ? 'player' : 'team') + ' can be picked in any order.'
+      : '全局选择 / 无限制：不分组，所有' + (ev.mode === 'solo' ? '选手' : '队伍') + '可任意顺序选择。';
+    box.innerHTML = '<div class="bpw-gb-hint">' + esc(hint) + '</div>' +
+      '<div class="bpw-gb-list"><div class="bpw-gb-group">' +
+      '<div class="bpw-gb-head"><span>' + (ev.mode === 'solo' ? (en ? 'All players' : '全部选手') : (en ? 'All teams' : '全部队伍')) + '</span><span>' + parts.length + ' ' + unit + '</span></div>' +
+      '<div class="bpw-gb-drop">' + parts.map(function(c) {
+        return bpGcardHTML(c, data.placements, showRank, true);
+      }).join('') + '</div></div></div>';
+    return;
+  }
   const hasWudao = Object.keys(data.placements).length > 0;
   const hint = ev.mode === 'solo'
     ? (hasWudao
@@ -5716,7 +5751,7 @@ function bpMoveCompToGroup(compId, groupIndex) {
   bpRender();
 }
 function bpSeedSoloWudaoGroups(ev) {
-  if (!ev || ev.mode !== 'solo' || ev.matchPoint.enabled) return false;
+  if (!ev || ev.mode !== 'solo' || ev.matchPoint.enabled || !bpGroupingApplies(ev)) return false;
   const m = bpCurrentMatch(ev); if (!m) return false;
   if (bpGroupCountValue(ev) !== 4) return false;
   if (bpTrioBaseGroups(ev).length || bpGameGroups(ev, m).length) return false;
@@ -5741,7 +5776,7 @@ function bpSeedSoloWudaoGroups(ev) {
   return true;
 }
 function bpMaybeApplyPointsDefaults(ev) {
-  if (!ev || ev.matchPoint.enabled) return false;
+  if (!ev || ev.matchPoint.enabled || !bpGroupingApplies(ev)) return false;
   const eligible = bpEligibleMatches(ev);
   if (eligible.length !== 5) return false;
   const base = bpTrioBaseGroups(ev);
@@ -5860,6 +5895,7 @@ function bpTeamCommittedCount(ev, m, compId) {
 function bpDraftRounds(ev, m) {
   if (!ev || !m) return [];
   if (ev.mode === 'trio') return bpTrioRounds(ev, m);
+  if (!bpGroupingApplies(ev)) return bpOrderedParticipants(ev, m).map(function(c) { return [c.id]; });
   const groups = bpGameGroups(ev, m);
   if (!groups.length) {
     return bpOrderedParticipants(ev, m).map(function(c) { return [c.id]; });
@@ -6230,6 +6266,7 @@ function bpCheckTrioPending(ev, m, unit, heroId) {
   if (!bpCanEdit(ev) && !(bpUi.review && bpUi.review.event === ev)) {
     return { ok: false, why: '只读' };
   }
+  if (ev.bp.cfg.scope === 'none') return { ok: true, why: '' };
   const id = Number(heroId);
   const picks = bpPicks(ev, m.id);
   if (picks.some(function(p) {
@@ -6751,6 +6788,7 @@ function bpFillSettings(ev) {
   set('bpw-set-preset', ev.bp.preset || 'custom');
   set('bpw-set-scope', cfg.scope);
   set('bpw-set-solo-limit', cfg.soloLimit);
+  set('bpw-set-solo-max-twice', Number(cfg.soloMaxTwice) > 0 ? 1 : 0);
   set('bpw-set-solo-min-distinct', cfg.soloMinDistinct);
   set('bpw-set-trio-start', cfg.trioStart);
   const soloUnique = document.getElementById('bpw-set-solo-unique');
@@ -6806,6 +6844,7 @@ function bpSaveSettings() {
   const cfg = ev.bp.cfg;
   cfg.scope = bpReadSettingsInput('bpw-set-scope', cfg.scope);
   cfg.soloLimit = bpInt(bpReadSettingsInput('bpw-set-solo-limit', cfg.soloLimit), 0, 10, cfg.soloLimit);
+  cfg.soloMaxTwice = bpInt(bpReadSettingsInput('bpw-set-solo-max-twice', cfg.soloMaxTwice), 0, 1, cfg.soloMaxTwice);
   cfg.soloMinDistinct = bpInt(bpReadSettingsInput('bpw-set-solo-min-distinct', cfg.soloMinDistinct), 0, 8, cfg.soloMinDistinct);
   cfg.soloUnique = bpReadSettingsInput('bpw-set-solo-unique', cfg.soloUnique);
   cfg.trioStart = bpInt(bpReadSettingsInput('bpw-set-trio-start', cfg.trioStart), 0, 30, cfg.trioStart);
@@ -7016,7 +7055,7 @@ function bpRenderOrder(ev) {
   const groups = bpGameGroups(ev, m);
   const orderedIds = bpGameOrder(ev, m);
   const canEdit = bpCanEdit(ev);
-  const serialByGroup = groups.length > 0;
+  const serialByGroup = groups.length > 0 && bpGroupingApplies(ev);
   let html = '';
   if (serialByGroup) {
     const seen = Object.create(null);
@@ -7165,8 +7204,10 @@ function bpRenderPool(ev) {
     }).join('');
     if (state) state.textContent = presetLocked ? '预设已选满 · 点「重选本局」重新选择'
       : (!unit ? '本局已选满'
-        : ('可用英雄分 ' + available +
-          (pending.length ? ' · 已预选 ' + pending.length + '/3 · 点已选英雄可取消' : ' · 依次选 3 个英雄，再确定')));
+        : (ev.bp.cfg.scope === 'none'
+          ? ('无限制 · 所有英雄可选' + (pending.length ? ' · 已预选 ' + pending.length + '/3' : ''))
+          : ('可用英雄分 ' + available +
+            (pending.length ? ' · 已预选 ' + pending.length + '/3 · 点已选英雄可取消' : ' · 依次选 3 个英雄，再确定'))));
     return;
   }
   const soloPresetLocked = !!(bpUi.teamSimId && unit && bpPickFor(ev, m.id, unit.compId, unit.slot));
@@ -7201,7 +7242,9 @@ function bpRenderPool(ev) {
       img + badges + '<span class="nm">' + esc(bpHeroName(h)) + '</span></button>';
   }).join('');
   if (state) state.textContent = soloPresetLocked ? '预设已选满 · 点「重选本局」重新选择'
-    : (!unit ? '本局已选满' : (bpUi.pendingHeroId ? '待确认' : '点英雄后再确定'));
+    : (!unit ? '本局已选满'
+      : (ev.bp.cfg.scope === 'none' ? '无限制 · 所有英雄可选'
+        : (bpUi.pendingHeroId ? '待确认' : '点英雄后再确定')));
 }
 function bpRenderPending(ev) {
   const box = document.getElementById('bpw-pending');
@@ -7229,7 +7272,9 @@ function bpRenderPending(ev) {
         pending.length + '/3' +
         (pending.length ? '<br><span data-noi18n>' + esc(names) + '</span>'
           : '<br><span class="muted">依次选择三个英雄，再点确定</span>') +
-        '<br><span class="muted">预计消耗 ' + pendingInfo.total + ' 分 · 可用 ' + available + ' 分</span>';
+        (ev.bp.cfg.scope === 'none'
+          ? '<br><span class="muted">无限制 · 不计英雄分</span>'
+          : '<br><span class="muted">预计消耗 ' + pendingInfo.total + ' 分 · 可用 ' + available + ' 分</span>');
     }
     const confirm = document.getElementById('bpw-confirm-btn');
     if (confirm) confirm.disabled = pending.length !== 3 || pendingInfo.total > teamPoints;
@@ -7355,7 +7400,7 @@ function bpRenderPicked(ev) {
     return '<div class="bpw-team' + (hasHighlight ? (hiComp === c.id ? ' cur' : '') : (unit && unit.compId === c.id ? ' cur' : '')) + '">' +
       '<div class="bpw-team-head"><span class="bpw-picked-no">' + (index + 1) + '</span>' +
       '<b data-noi18n>' + esc(c.name) + '</b>' +
-      (ev.mode === 'trio' ? '<span class="pt">' + displayPoints + ' 分</span>' : '') +
+      (ev.mode === 'trio' && ev.bp.cfg.scope !== 'none' ? '<span class="pt">' + displayPoints + ' 分</span>' : '') +
       '</div><div>' + rows + '</div>' + origHtml + '</div>';
   }).join('') || '<div class="bpw-empty">本局暂无参赛者</div>';
   const state = document.getElementById('bpw-picked-state');
@@ -7367,7 +7412,11 @@ function bpRenderRules(ev) {
   const cfg = ev.bp.cfg;
   const scope = { none: '无限制', global: '全局选择', order: '顺位选择' }[cfg.scope] || cfg.scope;
   const rows = [['规则预设', bpPresetLabel(ev.bp.preset)], ['BP 方式', scope]];
-  if (ev.mode === 'solo') {
+  if (cfg.scope !== 'order') rows.push(['分组', '不生效（所有队伍同组）']);
+  if (cfg.scope === 'none') {
+    rows.push(['英雄限制', '不生效，所有英雄可选']);
+    if (ev.mode === 'trio') rows.push(['队内重复', '禁止（3 个英雄互不相同）']);
+  } else if (ev.mode === 'solo') {
     rows.push(['本局英雄', cfg.soloUnique ? '不可重复' : '可重复']);
     rows.push(['个人上限', Number(cfg.soloLimit) > 0 ? '每人每个英雄 ' + cfg.soloLimit + ' 次' : '不限']);
     rows.push(['不同英雄', '当日至少 ' + cfg.soloMinDistinct + ' 名']);
@@ -7382,10 +7431,13 @@ function bpRenderRules(ev) {
       return '第' + n + '次 +' + bpTrioSameGameCost(n, cfg) + ' 分';
     }).join(' / ');
     rows.push(['单队使用', teamCosts]);
-    rows.push(['同组选择', '同时选择，不在组内互相加价']);
+    rows.push(['同组选择', cfg.scope === 'order'
+      ? '同时选择，不在组内互相加价' : '所有队伍同一组，可任意顺序选择']);
     rows.push(['后续组加价', gameCosts]);
-    rows.push(['填充各局', ev.matchPoint && ev.matchPoint.enabled
-      ? '赛点制固定 1 2 3 4' : '积分制按组号循环']);
+    if (cfg.scope === 'order') {
+      rows.push(['填充各局', ev.matchPoint && ev.matchPoint.enabled
+        ? '赛点制固定 1 2 3 4' : '积分制按组号循环']);
+    }
     rows.push(['跨队重复', cfg.trioUnique ? '禁止' : '允许']);
   }
   box.innerHTML = rows.map(function(r) {
@@ -7419,6 +7471,12 @@ function bpRender() {
   }
   const setupBar = document.getElementById('bp-setup-bar');
   if (setupBar) setupBar.classList.toggle('hidden', !setup);
+  const setupHint = document.getElementById('bp-setup-hint');
+  if (setupHint) {
+    setupHint.textContent = bpGroupingApplies(ev)
+      ? (LANG === 'en' ? 'Pick the game, set groups and confirm the order, then start the draft.' : '先选局次，分好组并确认顺位，再开始当局 BP。')
+      : (LANG === 'en' ? 'Pick the game, then start the draft; no groups needed.' : '先选局次，直接开始当局 BP；不需要分组。');
+  }
   const teamSimBar = document.getElementById('bpw-team-sim-bar');
   if (teamSimBar) teamSimBar.classList.toggle('hidden', !teamSim);
   const teamSimTeam = teamSim ? ev.competitors.filter(function(c) { return c.id === bpUi.teamSimId; })[0] : null;
@@ -7443,9 +7501,19 @@ function bpRender() {
     else {
       const groups = bpGameGroups(ev, m);
       const parts = bpParticipants(ev, m);
-      setupSummary.textContent = '第 ' + (ev.matches.indexOf(m) + 1) + ' 局 · ' +
-        (groups.length ? groups.length + ' 组' : '未分组') + ' · ' + parts.length +
-        (ev.mode === 'trio' ? ' 队' : ' 人');
+      if (LANG === 'en') {
+        setupSummary.textContent = 'Game ' + (ev.matches.indexOf(m) + 1) + ' · ' +
+          (bpGroupingApplies(ev)
+            ? (groups.length ? groups.length + ' groups' : 'Ungrouped')
+            : 'No groups') + ' · ' + parts.length +
+          (ev.mode === 'trio' ? ' teams' : ' players');
+      } else {
+        setupSummary.textContent = '第 ' + (ev.matches.indexOf(m) + 1) + ' 局 · ' +
+          (bpGroupingApplies(ev)
+            ? (groups.length ? groups.length + ' 组' : '未分组')
+            : '不分组') + ' · ' + parts.length +
+          (ev.mode === 'trio' ? ' 队' : ' 人');
+      }
     }
   }
   const startBtn = document.getElementById('bp-start-btn');
@@ -7476,10 +7544,11 @@ function bpRender() {
   if (setBtn) setBtn.classList.toggle('hidden', !editable || teamSim);
   if (!editable || teamSim) document.getElementById('bpw-settings').classList.add('hidden');
   bpSyncSettingsMode(ev);
+  const grouping = bpGroupingApplies(ev);
   const orderTools = document.getElementById('bpw-order-tools');
-  if (orderTools) orderTools.classList.toggle('hidden', !editable || !setup);
+  if (orderTools) orderTools.classList.toggle('hidden', !editable || !setup || !grouping);
   const orderEditor = document.getElementById('bpw-order-editor');
-  if (orderEditor && (!editable || !setup)) orderEditor.classList.add('hidden');
+  if (orderEditor && (!editable || !setup || !grouping)) orderEditor.classList.add('hidden');
   const simBP = appView === 'sim';
   const simPointsBtn = document.getElementById('bpw-sim-points-btn');
   if (simPointsBtn) simPointsBtn.classList.toggle('hidden', !simBP || review || !editable || teamSim);
@@ -7489,21 +7558,21 @@ function bpRender() {
     savePresetBtn.classList.toggle('hidden', !simBP || review || !hasPicks);
   }
   const pointsBtn = document.getElementById('bpw-points-btn');
-  if (pointsBtn) pointsBtn.classList.toggle('hidden', !editable || !setup || ev.mode !== 'solo');
+  if (pointsBtn) pointsBtn.classList.toggle('hidden', !editable || !setup || !grouping || ev.mode !== 'solo');
   const pointsPlainBtn = document.getElementById('bpw-points-plain-btn');
-  if (pointsPlainBtn) pointsPlainBtn.classList.toggle('hidden', !editable || !setup || ev.mode !== 'solo');
+  if (pointsPlainBtn) pointsPlainBtn.classList.toggle('hidden', !editable || !setup || !grouping || ev.mode !== 'solo');
   const trioGroupSizeWrap = document.getElementById('bpw-trio-group-size-wrap');
-  if (trioGroupSizeWrap) trioGroupSizeWrap.classList.toggle('hidden', !editable || !setup);
+  if (trioGroupSizeWrap) trioGroupSizeWrap.classList.toggle('hidden', !editable || !setup || !grouping);
   const trioGroupBtn = document.getElementById('bpw-trio-group-btn');
-  if (trioGroupBtn) trioGroupBtn.classList.toggle('hidden', !editable || !setup);
+  if (trioGroupBtn) trioGroupBtn.classList.toggle('hidden', !editable || !setup || !grouping);
   const trioPointsBtn = document.getElementById('bpw-trio-points-btn');
-  if (trioPointsBtn) trioPointsBtn.classList.toggle('hidden', !editable || !setup || ev.mode !== 'trio');
+  if (trioPointsBtn) trioPointsBtn.classList.toggle('hidden', !editable || !setup || !grouping || ev.mode !== 'trio');
   const trioPointsMpBtn = document.getElementById('bpw-trio-points-mp-btn');
-  if (trioPointsMpBtn) trioPointsMpBtn.classList.toggle('hidden', !editable || !setup || ev.mode !== 'trio');
+  if (trioPointsMpBtn) trioPointsMpBtn.classList.toggle('hidden', !editable || !setup || !grouping || ev.mode !== 'trio');
   const groupNumberRow = document.getElementById('bpw-group-number-row');
-  if (groupNumberRow) groupNumberRow.classList.toggle('hidden', !editable || !setup);
+  if (groupNumberRow) groupNumberRow.classList.toggle('hidden', !editable || !setup || !grouping);
   const trioRotateBtn = document.getElementById('bpw-trio-rotate-btn');
-  if (trioRotateBtn) trioRotateBtn.classList.toggle('hidden', !editable || !setup);
+  if (trioRotateBtn) trioRotateBtn.classList.toggle('hidden', !editable || !setup || !grouping);
   const groupCountInput = document.getElementById('bpw-group-count');
   if (groupCountInput && document.activeElement !== groupCountInput) {
     groupCountInput.value = ev.bp.groupCount || bpDefaultGroupCount(ev);
@@ -8027,17 +8096,24 @@ function simRenderRules(ev) {
   rows.push(['规则预设', bpPresetLabel(ev.bp.preset)]);
   rows.push(['BP 方式', simRuleLabel(cfg.scope)]);
   rows.push(['对局', ev.matches.length + ' 局']);
-  if (ev.mode === 'solo') {
+  if (cfg.scope !== 'order') rows.push(['分组', '不生效（所有队伍同组）']);
+  if (cfg.scope === 'none') {
+    rows.push(['英雄限制', '不生效，所有英雄可选']);
+  } else if (ev.mode === 'solo') {
     rows.push(['个人上限', Number(cfg.soloLimit) > 0 ? '每人每个英雄 ' + cfg.soloLimit + ' 次' : '不限']);
+    rows.push(['重复限制', Number(cfg.soloMaxTwice) > 0 ? '最多 1 名英雄使用 2 局' : '不限']);
+    rows.push(['本局重复', cfg.soloUnique ? '禁止' : '允许']);
     rows.push(['不同英雄', '当日至少 ' + cfg.soloMinDistinct + ' 名']);
   } else {
     rows.push(['起始英雄分', cfg.trioStart + ' 分']);
-    rows.push(['每组', (ev.bp.trioGroupSize || 2) + ' 队']);
-    const base = bpTrioBaseGroups(ev);
-    const grouped = ev.matches.filter(function(m) { return bpGameGroups(ev, m).length > 0; }).length;
-    rows.push(['分组', base.length
-      ? base.length + ' 组 · ' + grouped + '/' + ev.matches.length + ' 局已排'
-      : '未分组']);
+    if (cfg.scope === 'order') {
+      rows.push(['每组', (ev.bp.trioGroupSize || 2) + ' 队']);
+      const base = bpTrioBaseGroups(ev);
+      const grouped = ev.matches.filter(function(m) { return bpGameGroups(ev, m).length > 0; }).length;
+      rows.push(['分组', base.length
+        ? base.length + ' 组 · ' + grouped + '/' + ev.matches.length + ' 局已排'
+        : '未分组']);
+    }
   }
   let picks = 0;
   ev.matches.forEach(function(m) { picks += bpPicks(ev, m.id).length; });
@@ -9312,54 +9388,136 @@ const LP_MAP_NAMES = {
   '宛渠·烈日': 'Wanchu (Blaze)',
   '宛渠·星夜': 'Wanchu (Starry Night)'
 };
-const LP_TEAM_LOGO_CODES = {
-  'chengdu-wolves': 'wolves', 'all': 'all', 'fpx-zq': 'fpxzq', 'chengdu-gg': 'gg',
-  'ssone': 'ssone', 'oug': 'oug', 'beijing-drg': 'drg', 'beijing-wbg': 'wbg',
-  'yzg': 'yzg', 'shenzhen-te-su': 'te', 'vn-521': '521', 'sr': 'sr',
-  'wfg': 'wfg', 'xkg': 'xkg', 'shanghai-ig-meituan': 'ig', 'rw-xia': 'rw'
+/* Liquipedia 导出预设：key = 队标文件名；trio 给 TeamOpponent，solo 给 SoloOpponent */
+const LP_TEAM_PRESETS = {
+  'chengdu-wolves': { trio: 'Wolves', solo: 'Wolves' },
+  'all': { trio: 'alliance', solo: 'alliance' },
+  'fpx-zq': { trio: 'FPX.ZQ', solo: 'fpx.zq' },
+  'chengdu-gg': { trio: 'GG', solo: 'GG' },
+  'ssone': { trio: 'ssone', solo: 'ssone' },
+  'oug': { trio: 'OUG', solo: 'OUG' },
+  'beijing-drg': { trio: 'DRG', solo: 'DRG' },
+  'beijing-wbg': { trio: 'weibo gaming', solo: 'wbg' },
+  'yzg': { trio: 'YZG', solo: 'yzg' },
+  'shenzhen-te-su': { trio: 'trace esports', solo: 'trace esports' },
+  'vn-521': { trio: '521', solo: '521' },
+  'sr': { trio: 'SR', solo: 'SR' },
+  'wfg': { trio: 'WFG', solo: 'WFG' },
+  'xkg': { trio: 'XKG', solo: 'XKG' },
+  'shanghai-ig-meituan': { trio: 'IG', solo: 'IG' },
+  'rw-xia': { trio: 'Rogue Warriors', solo: 'Rogue Warriors' },
+  'bwg': { trio: 'bwg', solo: 'bwg' },
+  'zen': { trio: 'zenith', solo: 'zenith' },
+  'own': { trio: 'own', solo: 'own' },
+  'ars': { trio: 'team ares', solo: 'team ares' },
+  'rue': { trio: 'rue', solo: 'rue' },
+  'vn84': { trio: 'Team 84', solo: 'Team 84' },
+  '7oo': { trio: '7oo', solo: '7oo' },
+  'we': { trio: 'WE', solo: 'WE' },
+  'opgg': { trio: 'OPGG', solo: 'OPGG' },
+  'hex': { trio: 'HEX', solo: 'HEX' },
+  'lobby28': { trio: 'Lobby28', solo: 'Lobby28' },
+  'mvp': { trio: 'MVP', solo: 'MVP' },
+  'hyw': { trio: 'HYG', solo: 'HYG' }
 };
-const LP_TEAM_NAME_ALIASES = [
-  [/FPX/i, 'fpxzq'],
-  [/Wolves/i, 'wolves'],
-  [/WBG/i, 'wbg'],
-  [/TE溯|深圳TE|^TE$/i, 'te'],
-  [/成都GG|^GG$/i, 'gg'],
-  [/^ALL$/i, 'all'],
-  [/SSONE/i, 'ssone'],
-  [/OUG/i, 'oug'],
-  [/DRG/i, 'drg'],
-  [/YZG/i, 'yzg'],
-  [/^SR$/i, 'sr'],
-  [/WFG/i, 'wfg'],
-  [/XKG/i, 'xkg'],
-  [/上海iG|^iG$/i, 'ig'],
-  [/RW侠|^RW$/i, 'rw'],
-  [/521/, '521']
-];
-function lpExportKnownTeamCode(comp) {
-  const logo = String(comp && comp.logo || '').split('/').pop().replace(/\.(webp|png|jpe?g|gif)$/i, '');
-  if (LP_TEAM_LOGO_CODES[logo]) return LP_TEAM_LOGO_CODES[logo];
-  const name = String(comp && comp.name || '').trim();
-  for (let i = 0; i < LP_TEAM_NAME_ALIASES.length; i++) {
-    if (LP_TEAM_NAME_ALIASES[i][0].test(name)) return LP_TEAM_NAME_ALIASES[i][1];
-  }
-  return '';
+/* 精确别名（小写）→ 预设 key；不再用宽正则猜 */
+const LP_TEAM_ALIASES = {
+  '成都wolves': 'chengdu-wolves', 'chengdu wolves': 'chengdu-wolves', 'cd.wolves': 'chengdu-wolves',
+  'wolves': 'chengdu-wolves',
+  'all': 'all', 'alliance': 'all',
+  'fpx.zq': 'fpx-zq', 'fpxzq': 'fpx-zq',
+  '成都gg': 'chengdu-gg', 'cdgg': 'chengdu-gg', 'cd.gg': 'chengdu-gg', 'gg': 'chengdu-gg',
+  'ssone': 'ssone',
+  'oug': 'oug',
+  '北京drg': 'beijing-drg', 'bj.drg': 'beijing-drg', 'drg': 'beijing-drg',
+  '北京wbg': 'beijing-wbg', 'bj.wbg': 'beijing-wbg', 'wbg': 'beijing-wbg', 'weibo gaming': 'beijing-wbg',
+  'yzg': 'yzg',
+  '深圳te溯': 'shenzhen-te-su', '深圳te': 'shenzhen-te-su', 'sz.te': 'shenzhen-te-su',
+  'szte': 'shenzhen-te-su', 'te溯': 'shenzhen-te-su',
+  'te': 'shenzhen-te-su', 'trace esports': 'shenzhen-te-su',
+  'vn.521': 'vn-521', 'vn521': 'vn-521', '521': 'vn-521',
+  'sr': 'sr',
+  'wfg': 'wfg',
+  'xkg': 'xkg',
+  '上海ig美团': 'shanghai-ig-meituan', 'ig美团': 'shanghai-ig-meituan', 'ig': 'shanghai-ig-meituan',
+  'rw侠': 'rw-xia', 'rw': 'rw-xia', 'rogue warriors': 'rw-xia',
+  'bwg': 'bwg',
+  'zen': 'zen', 'zenith': 'zen',
+  'own': 'own',
+  'ars': 'ars', 'team ares': 'ars',
+  'rue': 'rue',
+  'vn84': 'vn84', 'team 84': 'vn84',
+  '7oo': '7oo',
+  'we': 'we',
+  'opgg': 'opgg',
+  'hex': 'hex',
+  'lobby28': 'lobby28',
+  'mvp': 'mvp',
+  'hyw': 'hyw', 'hyg': 'hyw', 'hypercube wind': 'hyw'
+};
+/* 完整参赛者名（小写）→ 导出选手名和队伍 key；用于和官方名单重名的情况 */
+const LP_PLAYER_PRESETS = {
+  'rue.godzzz': { solo: 'zzz', teamKey: 'rue' },
+  'vn84.lypolaris': { solo: 'LyPolaris', teamKey: 'vn84' },
+  'bwg.bgeen': { solo: 'Bgeen', teamKey: 'bwg' },
+  'bwg.bgreen': { solo: 'Bgeen', teamKey: 'bwg' }, // 旧数据拼写
+  'zen.zay': { solo: 'zay', teamKey: 'zen' },
+  '7oo.choice': { solo: 'Choice', teamKey: '7oo' },
+  'own.zell': { solo: 'Zell', teamKey: 'own' },
+  'ars.tryhard': { solo: 'tryhard', teamKey: 'ars' }
+};
+const LP_EXPORT_AUDIT = { total: 0, matched: 0, misses: [] };
+function lpExportAuditReset() {
+  LP_EXPORT_AUDIT.total = 0;
+  LP_EXPORT_AUDIT.matched = 0;
+  LP_EXPORT_AUDIT.misses = [];
 }
-function lpExportTeamCode(comp) {
-  const known = lpExportKnownTeamCode(comp);
-  if (known) return known;
-  const name = String(comp && comp.name || '').trim();
-  const ascii = name.replace(/[^A-Za-z0-9]/g, '').toLowerCase();
-  return ascii || lpExportTextSafe(name);
+function lpExportAuditMiss(name) {
+  const n = lpExportTextSafe(name);
+  if (n && LP_EXPORT_AUDIT.misses.indexOf(n) === -1) LP_EXPORT_AUDIT.misses.push(n);
+}
+function lpExportLogoKey(comp) {
+  const raw = String(comp && comp.logo || '');
+  if (!raw || raw.indexOf('data:') === 0) return '';
+  return raw.split(/[\\/]/).pop().replace(/\.(webp|png|jpe?g|gif|svg)$/i, '').toLowerCase();
+}
+function lpExportTeamKeyByName(name) {
+  const key = String(name || '').trim().toLowerCase();
+  return (key && LP_TEAM_ALIASES[key]) || '';
+}
+function lpExportTeamKey(comp) {
+  const explicit = String(comp && (comp.lpTeamKey || comp.lpTeamId) || '').trim().toLowerCase();
+  if (explicit && LP_TEAM_PRESETS[explicit]) return explicit;
+  const logoKey = lpExportLogoKey(comp);
+  if (logoKey && LP_TEAM_PRESETS[logoKey]) return logoKey;
+  return lpExportTeamKeyByName(comp && comp.name);
+}
+function lpExportTeamCode(comp, mode) {
+  const key = lpExportTeamKey(comp);
+  if (key) {
+    const preset = LP_TEAM_PRESETS[key];
+    return preset[mode] || preset.trio || preset.solo || lpExportTextSafe(comp && comp.name) || 'TBD';
+  }
+  return lpExportTextSafe(comp && comp.name) || 'TBD';
 }
 function lpExportSoloParts(comp) {
-  const raw = String(comp && comp.name || '').trim();
+  const raw = lpExportTextSafe(comp && comp.name);
+  const preset = LP_PLAYER_PRESETS[raw.toLowerCase()] || null;
   const dot = raw.lastIndexOf('.');
-  const player = lpExportTextSafe(dot > 0 ? raw.slice(dot + 1) : raw) || 'TBD';
   const prefix = dot > 0 ? raw.slice(0, dot) : '';
-  let team = lpExportKnownTeamCode({ logo: comp && comp.logo, name: '' });
-  if (!team && prefix) team = lpExportKnownTeamCode({ logo: null, name: prefix });
-  return { player: player, team: team };
+  let teamKey = String(comp && (comp.lpTeamKey || comp.lpTeamId) || '').trim().toLowerCase();
+  if (teamKey && !LP_TEAM_PRESETS[teamKey]) teamKey = '';
+  if (!teamKey) teamKey = lpExportTeamKey(comp);
+  if (!teamKey && prefix) teamKey = lpExportTeamKeyByName(prefix);
+  if (!teamKey && preset) teamKey = preset.teamKey;
+  let player = lpExportTextSafe(comp && comp.lpPlayer);
+  if (!player && preset) player = preset.solo;
+  if (!player) player = lpExportTextSafe(dot > 0 ? raw.slice(dot + 1) : raw);
+  if (!player) player = 'TBD';
+  const team = teamKey
+    ? (LP_TEAM_PRESETS[teamKey].solo || LP_TEAM_PRESETS[teamKey].trio || '')
+    : lpExportTextSafe(prefix);
+  return { player: player, team: team, teamKey: teamKey, prefix: prefix };
 }
 function lpExportBracketIdentifier(ev) {
   if (lpExportBracketEventId !== ev.id || !lpExportBracketId) {
@@ -9456,11 +9614,19 @@ function lpExportMatch(ev, S, list) {
       '|map=' + lpExportTextSafe(lpExportMapName(m)) + '|vod=}}');
   });
   const teamMode = ev.mode === 'trio';
+  lpExportAuditReset();
   list.forEach(function(item, index) {
     const r = item.row;
     const solo = teamMode ? null : lpExportSoloParts(r.comp);
-    const parts = [teamMode ? (lpExportTeamCode(r.comp) || 'TBD') : solo.player];
+    const parts = [teamMode ? lpExportTeamCode(r.comp, 'trio') : solo.player];
     if (!teamMode && solo.team) parts.push('team=' + solo.team);
+    LP_EXPORT_AUDIT.total++;
+    const teamResolved = teamMode ? !!lpExportTeamKey(r.comp) : (!solo.prefix || !!solo.teamKey);
+    if (teamResolved) {
+      LP_EXPORT_AUDIT.matched++;
+    } else {
+      lpExportAuditMiss(r.comp && r.comp.name);
+    }
     if (r.carryT) parts.push('startingpoints=' + fmtT(r.carryT));
     const tieCount = pointCounts[r.totalT] || 1;
     if (tieCount > 1 || item.rank !== pointsPos[r.id]) parts.push('placement=' + item.rank);
@@ -9510,6 +9676,21 @@ function lpExportBuild() {
   }
   return lpExportMatch(data.ev, data.S, data.list);
 }
+function lpExportRenderAudit(ev) {
+  const box = document.getElementById('lp-export-audit');
+  if (!box) return;
+  const show = !!ev && lpExportFormat === 'match' && ev.matches.length > 0 && LP_EXPORT_AUDIT.total > 0;
+  box.classList.toggle('hidden', !show);
+  if (!show) { box.innerHTML = ''; return; }
+  const en = LANG === 'en';
+  const label = ev.mode === 'trio' ? (en ? 'Teams' : '队伍') : (en ? 'Players' : '选手');
+  let html = '<b>' + label + ' ' + LP_EXPORT_AUDIT.matched + '/' + LP_EXPORT_AUDIT.total + '</b>';
+  if (LP_EXPORT_AUDIT.misses.length) {
+    html += ' · <span class="lp-audit-warn">' + (en ? 'Unmatched: ' : '未匹配：') +
+      esc(LP_EXPORT_AUDIT.misses.join(en ? ', ' : '、')) + '</span>';
+  }
+  box.innerHTML = html;
+}
 function lpExportRender() {
   lpExportReadMetaFields();
   const match = document.getElementById('lpfmt-match');
@@ -9524,6 +9705,7 @@ function lpExportRender() {
   if (noteMatch) noteMatch.classList.toggle('hidden', lpExportFormat !== 'match');
   if (noteWiki) noteWiki.classList.toggle('hidden', lpExportFormat !== 'wiki');
   if (text) text.value = lpExportBuild();
+  lpExportRenderAudit(getActiveEvent());
 }
 function openLpExport() {
   if (!lpExportIsMember()) { lpExportDeny(); return; }
@@ -17962,7 +18144,11 @@ const EN = {
   '顺位选择': 'Pick order',
   '全局选择': 'Free picks',
   '无限制': 'No restrictions',
+  '单排每人每英雄上限（0 = 不限）': 'Solo max uses per hero (0 = unlimited)',
   '单排每人每英雄上限': 'Solo max uses per hero',
+  '单排重复限制': 'Solo repeat limit',
+  '按 NBPL：最多 1 名英雄使用 2 局': 'NBPL: at most 1 hero may be used twice',
+  '不限：同一英雄可重复使用': 'Unlimited: the same hero may be reused',
   '单排当日最少不同英雄': 'Min distinct heroes per day (Solo)',
   '单排本局英雄不可重复': 'No duplicate heroes within a solo game',
   '三排起始英雄分': 'Starting hero points (Trios)',
@@ -17977,8 +18163,12 @@ const EN = {
     'Teams in one group pick simultaneously; no surcharge inside the group. Later groups look up the table using completed picks of that hero in this game plus the current pick.',
   '积分制：单排至少 3 名不同英雄。赛点制：单排至少 5 名不同英雄。':
     'Points: solo players need at least 3 distinct heroes. Match Point: solo players need at least 5 distinct heroes.',
-  '积分制：三排从 0 分开始。赛点制：三排从 5 分开始。英雄分表可直接修改。':
-    'Points: Trios start at 0. Match Point: Trios start at 5. The hero-point tables are editable.',
+  'BP 方式选「无限制」时，英雄分和单排英雄限制都不生效。其余模式：积分制单排至少 3 名不同英雄，赛点制至少 5 名。':
+    'With No restriction, hero points and solo hero limits do not apply. Otherwise, solo players need at least 3 distinct heroes in Points or 5 in Match Point.',
+  'BP 方式选「无限制」时不扣英雄分、不限跨队重复。其余模式：积分制三排从 0 分开始，赛点制从 5 分开始，英雄分表可直接修改。':
+    'With No restriction, no hero points are spent and cross-team repeats are allowed. Otherwise, Trios start at 0 in Points or 5 in Match Point; the hero-point tables are editable.',
+  '不生效（所有队伍同组）': 'Disabled (all teams in one group)',
+  '不生效，所有英雄可选': 'Disabled; all heroes are selectable',
   '已应用积分制预设': 'Points preset applied',
   '已应用赛点制预设': 'Match Point preset applied',
   '已切换为自定义规则': 'Switched to custom rules',
@@ -18029,11 +18219,14 @@ const EN = {
   '最多 1 名英雄使用 2 局': 'At most 1 hero may be used twice',
   '不限': 'No limit',
   '起始英雄分': 'Starting hero points',
+  '英雄限制': 'Hero limits',
+  '无限制 · 所有英雄可选': 'No restrictions; all heroes are selectable',
   '队内重复': 'Duplicates within team',
   '禁止（3 个英雄互不相同）': 'Not allowed (3 different heroes)',
   '单队使用': 'Team use',
   '同组选择': 'Same-group picks',
   '同时选择，不在组内互相加价': 'Picked simultaneously; no extra within the group',
+  '所有队伍同一组，可任意顺序选择': 'All teams in one group, pickable in any order',
   '后续组加价': 'Later-group surcharge',
   '跨队重复': 'Cross-team duplicates',
   '禁止': 'Not allowed',
@@ -18051,6 +18244,7 @@ const EN = {
   '先确定或取消当前队伍的选择': 'Confirm or cancel the current team first',
   '依次选 3 个英雄，再确定': 'Select three heroes, then confirm',
   '依次选择三个英雄，再点确定': 'Select all three heroes, then press Confirm',
+  '无限制 · 不计英雄分': 'No restrictions; hero points are not counted',
   '已选，点击移除': 'Selected — click to remove',
   '当前积分（赛点后置）': 'Current points (match point last)',
   '当前积分（正序）': 'Current points (in order)',
