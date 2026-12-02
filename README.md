@@ -12,6 +12,8 @@
 
 公开赛事库需要管理员在 CloudBase 里配置，见下方[公开赛事库与会员编辑](#公开赛事库与会员编辑可选)。没有配置时，页面就是一个纯本地工具；双击本地文件也会直接进入本地计分台。
 
+赛事数据也提供只读 JSON 接口，入口是 `https://jiestandings.com/api/v1/`，见下方[数据接口（API）](#数据接口api)。
+
 ## 功能
 
 ### 赛制
@@ -98,7 +100,7 @@
   - **名次着色**：合并总榜和 A/B/C 分组榜各有一套规则（如 5-8 名标灰），整行上色；分组榜默认沿用总榜，改动后独立，可点「沿用总榜」恢复
   - 改过列宽才切固定布局（超出列宽的内容省略号裁掉）；没动过宽度时外观与以前完全一致
 - **简表 / 完整表一键切换**：等价于一键收起 / 展开「前序 + 每局」两列，适合投屏和播报
-- **Liquipedia 导出**（积分榜标题栏，会员专用；独立于原有 JSON / 图片导出）：按钮仅对已登录并获得会员授权的账号显示；未登录、匿名访客和待授权账号看不到。默认生成单个比赛日的 `Bracket/2` + `Match` 代码：每局对应一个 `Map`，前序分写入 `startingpoints`，每局分数写入 `MS|p`，同分裁定和必要的最终名次写入 `placement`；弹窗可填日期、首局时间、局间间隔和 `bg`，也可切换成通用 MediaWiki 表格。支持复制代码和下载 `.txt`。队名和海外选手名走内置预设表（队标或精确别名 → Liquipedia code，单排/三排分开），弹窗会显示「队伍 / 选手 N/N」；未匹配的名称保留原样并列出，方便补预设
+- **Liquipedia 导出**（积分榜标题栏，会员专用；独立于原有 JSON / 图片导出）：按钮仅对已登录并获得会员授权的账号显示；未登录、匿名访客和待授权账号看不到。默认生成单个比赛日的 `Bracket/2` + `Match` 代码：每局对应一个 `Map`，前序分写入 `startingpoints`，每局分数写入 `MS|p`，同分裁定和必要的最终名次写入 `placement`；弹窗可填日期、首局时间、局间间隔和 `bg`，也可切换成通用 MediaWiki 表格。另有「击败/排名 Match」：按 PUBG/APEX 风格把每局写成 `{{MS|名次|击败}}`，`p_kill` 和 `p1..pN` 沿用当前赛制，可填章节标题、Bracket ID、Twitch/YouTube 和每天局数（多日赛按天重置时间）。击败系数会写成 `pN_kill`；英雄选择从 BP 板自动写进该局 `Map` 的 `tNhS` 参数（镜像局把镜像阵容写给所有参赛队伍）；武道排名分写在该局 `Map` 的 `pN` 参数上（不再逐局写 `p=`）；单局同分按「总分 > 击败分 > 生存排名」排序，用 `MS` 的 `tiebreaker=击败分×10（十分位整数）` 标记，同分同击败的最终次序可手动调整，导出末尾会附 tiebreaker 同值提醒（需新版永劫自定义模块）；赛点加成等模板仍算不出的局会用 `MS` 的 `p=` 覆盖该局实际分数；赛点制会自动加 `matchpoint=`。导出内容统一顶格左对齐、不留缩进。支持复制代码和下载 `.txt`。队名和海外选手名走内置预设表（队标或精确别名 → Liquipedia code，单排/三排分开），弹窗会显示「队伍 / 选手 N/N」；未匹配的名称保留原样并列出，方便补预设
 - **赛点制下夺冠选手立刻置顶**为第一名，其余整体下移一位
 - 三排赛事的计数一律按「队」显示，单排仍是「人」
 
@@ -331,6 +333,52 @@
 - 同一浏览器开多个标签页同时改同一个本地赛事时，localStorage 以最后一次写入为准；建议只在一个标签页里编辑。公开数据仍受 rev 乐观锁保护，另一个标签页的旧版本会提示冲突。
 - 邮箱验证码可能进垃圾箱；会员数量建议控制在少数几个人，避免消耗过多邮件额度和数据库调用。
 - 匿名登录必须保持开启：当前 CloudBase 环境下，未登录的数据库查询会报内部错误，网页会用匿名会话读取公开数据。如果关闭匿名登录，访客会看到「加载失败」。
+
+## 数据接口（API）
+
+线上提供只读 JSON 接口，供其它网站、机器人或数据表直接读取。数据来自 CloudBase 公开赛事库：
+
+- **单场详情是实时的**：`/api/v1/events/{docId}.json` 由 Pages Function 直接读取 CloudBase 并计算积分榜、逐局成绩和 MVP，约 30 秒缓存；也接受赛事 ID（`id-...`）。
+- **赛事列表 / 全部 MVP / 接口索引是快照**：Cloudflare 免费版 Pages Functions 每次请求只有 10ms CPU，遍历全部赛事会超限，所以这三个文件由 `scripts/build_api_live.py` 从 CloudBase 生成，部署前运行即可刷新。
+
+| 地址 | 内容 | 数据源 |
+| --- | --- | --- |
+| `https://jiestandings.com/api/v1/index.json` | 接口说明、版本、赛事 / 对局 / MVP 数量 | 快照 |
+| `https://jiestandings.com/api/v1/events.json` | 全部赛事摘要：名称、模式、文件夹、参赛人数、局数、冠军、详情链接 | 快照 |
+| `https://jiestandings.com/api/v1/events/{docId}.json` | 单场赛事完整数据：参赛者、最终积分榜、逐局成绩、单局最高分、MVP、赛点与冠军 | **实时** |
+| `https://jiestandings.com/api/v1/mvps.json` | 所有单局战神 / 武道冠军（待裁定场次单独列出） | 快照 |
+
+```js
+const list = await fetch('https://jiestandings.com/api/v1/events.json').then(r => r.json());
+const detail = await fetch(list.events[0].apiUrl).then(r => r.json());
+console.log(detail.event.name, detail.standings[0].name, detail.standings[0].totalPoints);
+// 单局数据在 detail.matches 里：结果、单局最高分、mvp、赛点状态
+```
+
+- `standings` 与站点用同一套规则计算：前序积分、名次分、击败分、赛点加成；`matches[].results` 是每一局的逐队成绩。
+- `mvp` 是该局最高分对应的「战神 / 武道冠军」，三排会带上选中的队员；最高分并列未裁定时为 `pending`。
+- 所有积分保留一位小数，`matchNumber` 从 1 开始。`docId` 是公开库文档 ID，`eventId` 是赛事自身的 ID。
+- 隐藏赛事、`赛事数据/测试数据/` 和没有参赛者的空壳赛事不会进入接口。
+- 快照刷新：`python scripts/build_api_live.py`（匿名只读 CloudBase，不需要密钥）。CloudBase 临时不可用时，单场详情会回退到快照，响应头带 `X-API-Source: snapshot`。
+- 实时详情依赖 Pages Functions：请从仓库根目录用 `npx wrangler pages deploy .` 部署；在 Cloudflare 控制台拖拽上传不会带上 Function，此时详情也只会返回上次生成的快照。
+- `scripts/build_api.py` 仍保留为完全离线的备用生成器（从 `赛事数据/` 读取），会覆盖实时快照，平时不需要运行。
+
+## Liquipedia API 工具
+
+`scripts/liquipedia_api.py` 是一个本地只读命令行工具，用来查询 Liquipedia 的 Naraka wiki（页面搜索、读取 wikitext、分类列表），方便以后做数据导入或核对导出格式。它还没有接入网页。
+
+```bash
+python scripts/liquipedia_api.py siteinfo
+python scripts/liquipedia_api.py search "NBPL 2026 Autumn"
+python scripts/liquipedia_api.py page "NBPL/2026/Autumn/Trios/Finals" --out finals.wiki
+python scripts/liquipedia_api.py pages "NBPL/2026/Autumn/Trios/Finals" "NBPL/2026/Autumn/Solo/Finals" --out-dir ./liquipedia
+python scripts/liquipedia_api.py api action=query meta=siteinfo
+```
+
+- 按 Liquipedia API 条款：自定义 User-Agent（含联系邮箱）、必须 gzip、**每 2 秒最多 1 个请求**，`action=parse` 每 30 秒最多 1 个；工具会自动等待并缓存，缓存默认 1 小时，缓存在 `%LOCALAPPDATA%\jiestandings_liquipedia_cache`。
+- 只读：写操作（`edit`、`login` 等）会被直接拒绝。自动回写需要 Liquipedia bot 账号和授权，暂未提供。
+- 实测 `NBPL/2026/Autumn/Trios/Finals` 的 wikitext 里就是 `{{Bracket|Bracket/2L2D|...}}` + `{{TeamOpponent|...|m1={{MS|p=...}}}}` 结构，和站点的 Liquipedia 导出格式一致。
+- Liquipedia 页面内容请求有时要 20–30 秒（取决于网络），已把默认超时设为 60 秒；重复查询会命中本地缓存。
 
 ## 使用提示
 

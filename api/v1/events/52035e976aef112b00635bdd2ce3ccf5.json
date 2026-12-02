@@ -1,0 +1,443 @@
+{
+  "apiVersion": 1,
+  "generatedAt": "2026-12-02T12:07:37Z",
+  "siteUrl": "https://jiestandings.com",
+  "event": {
+    "id": "id-mw6cchqu-it2ohi",
+    "name": "2026劫杯小组赛三排胜者组",
+    "nameEn": "2026 J Cup Group Stage Trios Upper Bracket",
+    "mode": "trio",
+    "modeLabel": "三排",
+    "folder": "2026/劫杯",
+    "tags": [
+      {
+        "name": "CN",
+        "color": "#f31b1b"
+      }
+    ],
+    "locked": false,
+    "groups": [],
+    "notes": "",
+    "notesEn": "",
+    "competitorCount": 4,
+    "matchCount": 0,
+    "finishedMatches": 0,
+    "matchPointEnabled": false,
+    "scoring": {
+      "killPoints": 1.0,
+      "placement": {
+        "1": 4.0,
+        "2": 2.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 0.0,
+        "6": 0.0,
+        "7": 0.0,
+        "8": 0.0,
+        "9": 0.0,
+        "10": 0.0,
+        "11": 0.0,
+        "12": 0.0,
+        "13": 0.0,
+        "14": 0.0,
+        "15": 0.0,
+        "16": 0.0,
+        "17": 0.0,
+        "18": 0.0,
+        "19": 0.0,
+        "20": 0.0,
+        "21": 0.0,
+        "22": 0.0,
+        "23": 0.0,
+        "24": 0.0,
+        "25": 0.0,
+        "26": 0.0,
+        "27": 0.0,
+        "28": 0.0,
+        "29": 0.0,
+        "30": 0.0,
+        "31": 0.0,
+        "32": 0.0,
+        "33": 0.0,
+        "34": 0.0,
+        "35": 0.0,
+        "36": 0.0,
+        "37": 0.0,
+        "38": 0.0,
+        "39": 0.0,
+        "40": 0.0,
+        "41": 0.0,
+        "42": 0.0,
+        "43": 0.0,
+        "44": 0.0,
+        "45": 0.0,
+        "46": 0.0,
+        "47": 0.0,
+        "48": 0.0
+      },
+      "wudaoPlacement": {
+        "1": 8.0,
+        "2": 4.0,
+        "3": 2.0,
+        "4": 2.0,
+        "5": 0.0,
+        "6": 0.0,
+        "7": 0.0,
+        "8": 0.0,
+        "9": 0.0,
+        "10": 0.0,
+        "11": 0.0,
+        "12": 0.0,
+        "13": 0.0,
+        "14": 0.0,
+        "15": 0.0,
+        "16": 0.0,
+        "17": 0.0,
+        "18": 0.0,
+        "19": 0.0,
+        "20": 0.0,
+        "21": 0.0,
+        "22": 0.0,
+        "23": 0.0,
+        "24": 0.0,
+        "25": 0.0,
+        "26": 0.0,
+        "27": 0.0,
+        "28": 0.0,
+        "29": 0.0,
+        "30": 0.0,
+        "31": 0.0,
+        "32": 0.0,
+        "33": 0.0,
+        "34": 0.0,
+        "35": 0.0,
+        "36": 0.0,
+        "37": 0.0,
+        "38": 0.0,
+        "39": 0.0,
+        "40": 0.0,
+        "41": 0.0,
+        "42": 0.0,
+        "43": 0.0,
+        "44": 0.0,
+        "45": 0.0,
+        "46": 0.0,
+        "47": 0.0,
+        "48": 0.0
+      },
+      "killCoef": {
+        "1": 1.0,
+        "2": 1.0,
+        "3": 1.0,
+        "4": 1.0,
+        "5": 1.0,
+        "6": 1.0,
+        "7": 1.0,
+        "8": 1.0,
+        "9": 1.0,
+        "10": 1.0,
+        "11": 1.0,
+        "12": 1.0,
+        "13": 1.0,
+        "14": 1.0,
+        "15": 1.0,
+        "16": 1.0,
+        "17": 1.0,
+        "18": 1.0,
+        "19": 1.0,
+        "20": 1.0,
+        "21": 1.0,
+        "22": 1.0,
+        "23": 1.0,
+        "24": 1.0,
+        "25": 1.0,
+        "26": 1.0,
+        "27": 1.0,
+        "28": 1.0,
+        "29": 1.0,
+        "30": 1.0,
+        "31": 1.0,
+        "32": 1.0,
+        "33": 1.0,
+        "34": 1.0,
+        "35": 1.0,
+        "36": 1.0,
+        "37": 1.0,
+        "38": 1.0,
+        "39": 1.0,
+        "40": 1.0,
+        "41": 1.0,
+        "42": 1.0,
+        "43": 1.0,
+        "44": 1.0,
+        "45": 1.0,
+        "46": 1.0,
+        "47": 1.0,
+        "48": 1.0
+      }
+    },
+    "matchPoint": {
+      "enabled": false,
+      "threshold": 36.0,
+      "maxMatches": 8,
+      "bonusEnabled": true,
+      "bonusStep": 1.0,
+      "sameGameCanWin": false,
+      "championOverride": null
+    },
+    "tieBreak": {
+      "points": [
+        {
+          "k": "carry",
+          "dir": "asc"
+        },
+        {
+          "k": "kills",
+          "dir": "desc"
+        },
+        {
+          "k": "bestScore",
+          "dir": "desc"
+        },
+        {
+          "k": "bestKills",
+          "dir": "desc"
+        },
+        {
+          "k": "lastScore",
+          "dir": "desc"
+        },
+        {
+          "k": "lastKills",
+          "dir": "desc"
+        },
+        {
+          "k": "lastPlace",
+          "dir": "asc"
+        }
+      ],
+      "mp": [
+        {
+          "k": "carry",
+          "dir": "asc"
+        }
+      ]
+    },
+    "matchTie": [
+      {
+        "k": "kill",
+        "dir": "desc"
+      },
+      {
+        "k": "place",
+        "dir": "asc"
+      }
+    ],
+    "manualOrder": [],
+    "sourceFile": null,
+    "updatedAt": "2026-11-30T13:14:22.769Z",
+    "eventId": "id-mw6cchqu-it2ohi",
+    "docId": "52035e976aef112b00635bdd2ce3ccf5",
+    "library": {
+      "docId": "52035e976aef112b00635bdd2ce3ccf5",
+      "folder": "2026/劫杯",
+      "tags": [],
+      "rev": 3,
+      "publishedAt": "2026-11-07T11:53:15.870Z",
+      "order": 1794052393157.0
+    }
+  },
+  "competitors": [
+    {
+      "id": "id-mx3agnel-xmmf6j",
+      "name": "OUG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/oug.webp",
+      "members": [
+        "7N",
+        "peak",
+        "BabyYu",
+        "duck"
+      ],
+      "group": null,
+      "carry": 4.0
+    },
+    {
+      "id": "id-mx3agnel-9ccpm0",
+      "name": "CD.GG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/chengdu-gg.webp",
+      "members": [
+        "330",
+        "Lxm",
+        "Cjs",
+        "Yuyi"
+      ],
+      "group": null,
+      "carry": 3.0
+    },
+    {
+      "id": "id-mx3agnel-fzagur",
+      "name": "WFG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/wfg.webp",
+      "members": [
+        "XiaoWen",
+        "Mist",
+        "Water"
+      ],
+      "group": null,
+      "carry": 2.0
+    },
+    {
+      "id": "id-mx3agnel-xaxctc",
+      "name": "XKG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/xkg.webp",
+      "members": [
+        "TuTyc",
+        "Junxian",
+        "zxl",
+        "ZIHANG"
+      ],
+      "group": null,
+      "carry": 1.0
+    }
+  ],
+  "champion": null,
+  "ambiguousChampion": false,
+  "standings": [
+    {
+      "rank": 1,
+      "tied": false,
+      "isChampion": false,
+      "competitorId": "id-mx3agnel-xmmf6j",
+      "name": "OUG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/oug.webp",
+      "members": [
+        "7N",
+        "peak",
+        "BabyYu",
+        "duck"
+      ],
+      "group": null,
+      "carryPoints": 4.0,
+      "played": 0,
+      "kills": 0,
+      "killPoints": 0.0,
+      "placementPoints": 0.0,
+      "bonusPoints": 0.0,
+      "totalPoints": 4.0,
+      "bestGamePoints": 0.0,
+      "bestGameKills": 0,
+      "lastGamePoints": 0.0,
+      "matchPoint": {
+        "opened": false,
+        "openedBeforeStart": false,
+        "openedAtMatchNumber": null,
+        "openedAtMatchId": null
+      },
+      "games": []
+    },
+    {
+      "rank": 2,
+      "tied": false,
+      "isChampion": false,
+      "competitorId": "id-mx3agnel-9ccpm0",
+      "name": "CD.GG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/chengdu-gg.webp",
+      "members": [
+        "330",
+        "Lxm",
+        "Cjs",
+        "Yuyi"
+      ],
+      "group": null,
+      "carryPoints": 3.0,
+      "played": 0,
+      "kills": 0,
+      "killPoints": 0.0,
+      "placementPoints": 0.0,
+      "bonusPoints": 0.0,
+      "totalPoints": 3.0,
+      "bestGamePoints": 0.0,
+      "bestGameKills": 0,
+      "lastGamePoints": 0.0,
+      "matchPoint": {
+        "opened": false,
+        "openedBeforeStart": false,
+        "openedAtMatchNumber": null,
+        "openedAtMatchId": null
+      },
+      "games": []
+    },
+    {
+      "rank": 3,
+      "tied": false,
+      "isChampion": false,
+      "competitorId": "id-mx3agnel-fzagur",
+      "name": "WFG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/wfg.webp",
+      "members": [
+        "XiaoWen",
+        "Mist",
+        "Water"
+      ],
+      "group": null,
+      "carryPoints": 2.0,
+      "played": 0,
+      "kills": 0,
+      "killPoints": 0.0,
+      "placementPoints": 0.0,
+      "bonusPoints": 0.0,
+      "totalPoints": 2.0,
+      "bestGamePoints": 0.0,
+      "bestGameKills": 0,
+      "lastGamePoints": 0.0,
+      "matchPoint": {
+        "opened": false,
+        "openedBeforeStart": false,
+        "openedAtMatchNumber": null,
+        "openedAtMatchId": null
+      },
+      "games": []
+    },
+    {
+      "rank": 4,
+      "tied": false,
+      "isChampion": false,
+      "competitorId": "id-mx3agnel-xaxctc",
+      "name": "XKG",
+      "tag": "CN",
+      "logo": "https://jiestandings.com/assets/logos/2026FALL_NBPL_LOGOS/xkg.webp",
+      "members": [
+        "TuTyc",
+        "Junxian",
+        "zxl",
+        "ZIHANG"
+      ],
+      "group": null,
+      "carryPoints": 1.0,
+      "played": 0,
+      "kills": 0,
+      "killPoints": 0.0,
+      "placementPoints": 0.0,
+      "bonusPoints": 0.0,
+      "totalPoints": 1.0,
+      "bestGamePoints": 0.0,
+      "bestGameKills": 0,
+      "lastGamePoints": 0.0,
+      "matchPoint": {
+        "opened": false,
+        "openedBeforeStart": false,
+        "openedAtMatchNumber": null,
+        "openedAtMatchId": null
+      },
+      "games": []
+    }
+  ],
+  "matches": []
+}

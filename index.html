@@ -2873,7 +2873,28 @@
     </div>
     <div class="lp-export-tabs">
       <button type="button" class="chip active" id="lpfmt-match" onclick="lpExportSetFormat('match')">单日 Match</button>
+      <button type="button" class="chip" id="lpfmt-kp" onclick="lpExportSetFormat('kp')">击败/排名 Match</button>
       <button type="button" class="chip" id="lpfmt-wiki" onclick="lpExportSetFormat('wiki')">通用 Wiki 表格</button>
+    </div>
+    <div class="lp-export-fields hidden" id="lp-export-kp-fields">
+      <label>章节标题
+        <input type="text" id="lp-export-section" placeholder="如 Grand Finals；留空不输出" oninput="lpExportRender()">
+      </label>
+      <label>Bracket ID
+        <input type="text" id="lp-export-bracket-id" placeholder="留空自动生成" oninput="lpExportRender()">
+      </label>
+      <label>Twitch
+        <input type="text" id="lp-export-twitch" placeholder="频道名，可留空" oninput="lpExportRender()">
+      </label>
+      <label>YouTube
+        <input type="text" id="lp-export-youtube" placeholder="频道名，可留空" oninput="lpExportRender()">
+      </label>
+      <label>每天局数
+        <span class="lp-export-inline">
+          <input type="number" id="lp-export-perday" min="0" max="30" step="1" value="0" oninput="lpExportRender()">
+          0 = 不分天
+        </span>
+      </label>
     </div>
     <div class="lp-export-fields" id="lp-export-match-fields">
       <label>比赛日期
@@ -2888,12 +2909,15 @@
           分钟
         </span>
       </label>
-      <label>晋级标记
+      <label id="lp-export-bg-field">晋级标记
         <input type="text" id="lp-export-bg" placeholder="1-4=up,5-8=down" oninput="lpExportRender()">
       </label>
     </div>
     <div class="lp-export-note" id="lp-export-note-match">
       按单个比赛日生成 Liquipedia 的 Bracket/2 + Match 代码：每局对应一个 Map，前序分写 startingpoints，每局分数写 MS|p。日期、首局时间和晋级标记可留空后补；单独粘贴时轮次会显示为 Grand Final，要并入现有多日 Bracket 时只复制 R1M1 整段。
+    </div>
+    <div class="lp-export-note hidden" id="lp-export-note-kp">
+      PUBG / APEX 风格：每局用 {{MS|名次|击败}} 记录，p_kill 和 p1..pN 沿用当前赛制，Liquipedia 会自动按排名分和击败分算总分；击败系数写成 pN_kill。英雄选择从 BP 板自动写进 Map 的 tNhS 参数；镜像局会把镜像阵容写给该局所有参赛队伍。武道排名分写在该局 Map 的 pN 参数上，武道局不再默认写 p=；单局同分按「总分 > 击败分 > 生存排名」排序，tiebreaker 写击败分×10（十分位整数）；同分同击败的最终次序可手动调整，导出末尾会附 tiebreaker 同值提醒（需新版永劫自定义模块）。赛点加成等模板仍算不出的差异会自动写进该局 MS 的 p=。章节标题、Bracket ID、Twitch/YouTube 可留空后补；每天局数用于多日赛，0 表示不按天重置时间。
     </div>
     <div class="lp-export-note hidden" id="lp-export-note-wiki">
       标准 MediaWiki 表格，保留当前名次、并列和赛点冠军；粘贴到任意 Liquipedia 页面即可。队名和选手名沿用赛事数据。
@@ -3175,7 +3199,7 @@ const BP_HEROES = [
   { id: 1000017, cn: '殷紫萍', en: 'Ziping Yin', file: 'icon_head_f_yinziping_01.png' },
   { id: 1000005, cn: '特木尔', en: 'Temulch', file: 'icon_head_m_caoyuan_01.png' },
   { id: 1000006, cn: '季沧海', en: 'Tarka Ji', file: 'icon_head_m_haoxia_01.png' },
-  { id: 1000001, cn: '胡桃', en: 'Kurumi Tsuchimikado', file: 'icon_head_f_onmyoji_01.png' },
+  { id: 1000001, cn: '胡桃', en: 'Tsuchimikado Kurumi', file: 'icon_head_f_onmyoji_01.png' },
   { id: 1000009, cn: '妖刀姬', en: 'Yoto Hime', file: 'icon_head_f_yaodaoji_01.png' },
   { id: 1000010, cn: '崔三娘', en: 'Valda Cui', file: 'icon_head_f_cuisanniang_01.png' },
   { id: 1000011, cn: '岳山', en: 'Yueshan', file: 'icon_head_m_yueshan_01.png' },
@@ -3304,7 +3328,10 @@ let state = null;
 let currentPanel = 'record';
 let lbFilter = { board: 'merged', group: null };
 let lpExportFormat = 'match';
-let lpExportMeta = { date: '', time: '16:00', gap: 40, bg: '' };
+let lpExportMeta = {
+  date: '', time: '16:00', gap: 40, bg: '',
+  section: 'Grand Finals', bracketId: '', twitch: '', youtube: '', perDay: 0
+};
 let lpExportMetaEventId = '';
 let lpExportBracketId = '';
 let lpExportBracketEventId = '';
@@ -5065,6 +5092,29 @@ function publicAllFolderPaths(list) {
   });
   return Object.keys(set);
 }
+/* 英文名优先用发布文档里的 nameEn；旧文档没有该字段时借本地同源赛事兜底 */
+function publicMetaEnglishName(m) {
+  if (!m) return '';
+  const own = String(m.nameEn || '').trim();
+  if (own) return own;
+  const events = state.events || [];
+  for (let i = 0; i < events.length; i++) {
+    const e = events[i];
+    const en = String((e && e.nameEn) || '').trim();
+    if (!en) continue;
+    if (m.eventId && e.id === m.eventId) return en;
+    const link = publicLinkOf(e.id);
+    if (link && link.docId === m.docId) return en;
+  }
+  return '';
+}
+function publicMetaDisplayName(m) {
+  if (LANG === 'en') {
+    const en = publicMetaEnglishName(m);
+    if (en) return en;
+  }
+  return String((m && m.name) || '') || '未命名赛事';
+}
 function publicRowHTML(m, mode, folderKey) {
   const selected = activePublicDocId === m.docId ? ' selected' : '';
   const fn = mode === 'sidebar' ? 'selectPublicDoc' : 'openPublicFromDirectory';
@@ -5082,7 +5132,8 @@ function publicRowHTML(m, mode, folderKey) {
   const when = cloudTimeText(m.updatedAt);
   if (when) bits.push(when);
   return '<button class="pub-row' + selected + '" onclick="' + fn + '(\'' + jsq(m.docId) + '\')">' +
-    '<span class="bname">' + (m.locked ? '<span class="row-lock" title="已结束积分">🔒</span>' : '') + esc(m.name) + '</span>' +
+    '<span class="bname">' + (m.locked ? '<span class="row-lock" title="已结束积分">🔒</span>' : '') +
+      '<span data-noi18n>' + esc(publicMetaDisplayName(m)) + '</span></span>' +
     '<span class="bmeta">' + esc(bits.join(' · ')) + '</span></button>';
 }
 function publicFolderHTML(node, mode, isHidden) {
@@ -5111,7 +5162,7 @@ function publicDirectoryHTML(mode) {
   const list = publicMetaList.filter(function(m) {
     if (!publicMetaVisibleToViewer(m)) return false;
     if (eventModeFilter && m.mode !== eventModeFilter) return false;
-    if (search && m.name.toLowerCase().indexOf(search) === -1) return false;
+    if (search && (String(m.name || '') + ' ' + publicMetaEnglishName(m)).toLowerCase().indexOf(search) === -1) return false;
     return true;
   });
   const visible = list.filter(function(m) { return !m.hidden; });
@@ -9359,6 +9410,64 @@ function lpExportTextSafe(value) {
     .replace(/\s+/g, ' ')
     .trim();
 }
+/* BP 英雄 ID → Liquipedia HeroPicks 可识别的名字（按 wiki 现有英雄数据核对） */
+const LP_HERO_NAME_OVERRIDES = {
+  1000001: 'Tsuchimikado Kurumi',
+  1000021: 'Zai Ji',
+  1000023: 'Hadi'
+};
+function lpExportHeroName(heroId) {
+  const id = Number(heroId);
+  if (Object.prototype.hasOwnProperty.call(LP_HERO_NAME_OVERRIDES, id)) {
+    return LP_HERO_NAME_OVERRIDES[id];
+  }
+  const hero = BP_HERO_BY_ID[id];
+  return hero ? hero.en : null;
+}
+/* 把 BP 板里该局的英雄按出场顺序写进 Map 的 tNhS 参数（S = 1..3）；
+   镜像局把同一套镜像阵容写给该局所有参赛队伍 */
+function lpExportHeroMapParams(ev, match, list, mi) {
+  const participants = {};
+  list.forEach(function(item, oi) {
+    const g = item.row.games[mi];
+    if (g && g.participated) participants[oi] = true;
+  });
+  const mirror = bpMirrorInfo(ev, match.id);
+  const slotCount = bpSlots(ev);
+  if (mirror.matchId && mirror.matchId === match.id && mirror.heroes.length >= slotCount) {
+    let out = '';
+    list.forEach(function(item, oi) {
+      if (!participants[oi]) return;
+      for (let s = 0; s < slotCount; s++) {
+        const hero = lpExportHeroName(mirror.heroes[s]);
+        if (hero) out += '|t' + (oi + 1) + 'h' + (s + 1) + '=' + lpExportTextSafe(hero);
+      }
+    });
+    return out;
+  }
+  const game = ev && ev.bp && ev.bp.games ? ev.bp.games[match.id] : null;
+  const picks = game && Array.isArray(game.picks) ? game.picks : [];
+  if (!picks.length) return '';
+  const byComp = {};
+  picks.forEach(function(pick) {
+    if (!pick || !pick.compId) return;
+    const slot = Number(pick.slot);
+    if (!(slot >= 0 && slot < 3)) return;
+    const hero = lpExportHeroName(pick.heroId);
+    if (!hero) return;
+    (byComp[pick.compId] = byComp[pick.compId] || {})[slot] = hero;
+  });
+  let out = '';
+  list.forEach(function(item, oi) {
+    if (!participants[oi]) return;
+    const slots = byComp[item.row.id];
+    if (!slots) return;
+    for (let s = 0; s < 3; s++) {
+      if (slots[s]) out += '|t' + (oi + 1) + 'h' + (s + 1) + '=' + lpExportTextSafe(slots[s]);
+    }
+  });
+  return out;
+}
 function lpExportTitle(ev) {
   const name = lpExportTextSafe(ev.nameEn || ev.name) || 'Standings';
   const group = (lbFilter.board === 'group' && lbFilter.group)
@@ -9549,19 +9658,58 @@ function lpExportMapDateTime(index) {
   return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()) +
     ' ' + pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60) + ' {{Abbr/CST}}';
 }
+/* 击败/排名格式：date - time；每天局数 > 0 时按天重置到首局时间 */
+function lpExportKpMapDate(index) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(lpExportMeta.date || '')) return '';
+  const parts = lpExportMeta.date.split('-').map(Number);
+  const time = /^\d{2}:\d{2}$/.test(lpExportMeta.time || '') ? lpExportMeta.time : '';
+  const gap = isFinite(Number(lpExportMeta.gap)) ? Math.max(0, Math.min(240, Math.round(Number(lpExportMeta.gap)))) : 40;
+  const perDay = isFinite(Number(lpExportMeta.perDay))
+    ? Math.max(0, Math.min(30, Math.round(Number(lpExportMeta.perDay)))) : 0;
+  let dayOffset = perDay > 0 ? Math.floor(index / perDay) : 0;
+  let minutes = 0;
+  if (time) {
+    const hm = time.split(':').map(Number);
+    minutes = hm[0] * 60 + hm[1] + (perDay > 0 ? (index % perDay) * gap : index * gap);
+    const spill = Math.floor(minutes / 1440);
+    dayOffset += spill;
+    minutes -= spill * 1440;
+  }
+  const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] + dayOffset));
+  const pad = function(n) { return (n < 10 ? '0' : '') + n; };
+  const dateText = d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate());
+  if (!time) return dateText;
+  return dateText + ' - ' + pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60) + ' {{Abbr/CST}}';
+}
 function lpExportApplyMetaFields() {
   const date = document.getElementById('lp-export-date');
   const time = document.getElementById('lp-export-time');
   const gap = document.getElementById('lp-export-gap');
   const bg = document.getElementById('lp-export-bg');
+  const section = document.getElementById('lp-export-section');
+  const bracketId = document.getElementById('lp-export-bracket-id');
+  const twitch = document.getElementById('lp-export-twitch');
+  const youtube = document.getElementById('lp-export-youtube');
+  const perDay = document.getElementById('lp-export-perday');
   if (date) date.value = lpExportMeta.date || '';
   if (time) time.value = lpExportMeta.time || '16:00';
   if (gap) gap.value = String(lpExportMeta.gap != null ? lpExportMeta.gap : 40);
   if (bg) bg.value = lpExportMeta.bg || '';
+  if (section) section.value = lpExportMeta.section || '';
+  if (bracketId) bracketId.value = lpExportMeta.bracketId || '';
+  if (twitch) twitch.value = lpExportMeta.twitch || '';
+  if (youtube) youtube.value = lpExportMeta.youtube || '';
+  if (perDay) perDay.value = String(lpExportMeta.perDay != null ? lpExportMeta.perDay : 0);
+}
+function lpExportDefaultMeta() {
+  return {
+    date: '', time: '16:00', gap: 40, bg: '',
+    section: 'Grand Finals', bracketId: '', twitch: '', youtube: '', perDay: 0
+  };
 }
 function lpExportPrepareMeta(ev) {
   if (lpExportMetaEventId !== ev.id) {
-    lpExportMeta = { date: '', time: '16:00', gap: 40, bg: '' };
+    lpExportMeta = lpExportDefaultMeta();
     lpExportMetaEventId = ev.id;
   }
   lpExportApplyMetaFields();
@@ -9571,6 +9719,11 @@ function lpExportReadMetaFields() {
   const time = document.getElementById('lp-export-time');
   const gap = document.getElementById('lp-export-gap');
   const bg = document.getElementById('lp-export-bg');
+  const section = document.getElementById('lp-export-section');
+  const bracketId = document.getElementById('lp-export-bracket-id');
+  const twitch = document.getElementById('lp-export-twitch');
+  const youtube = document.getElementById('lp-export-youtube');
+  const perDay = document.getElementById('lp-export-perday');
   if (date) lpExportMeta.date = date.value || '';
   if (time) lpExportMeta.time = time.value || '';
   if (gap) {
@@ -9578,6 +9731,14 @@ function lpExportReadMetaFields() {
     lpExportMeta.gap = isFinite(n) ? Math.max(0, Math.min(240, Math.round(n))) : 40;
   }
   if (bg) lpExportMeta.bg = lpExportTextSafe(bg.value);
+  if (section) lpExportMeta.section = lpExportTextSafe(section.value);
+  if (bracketId) lpExportMeta.bracketId = lpExportTextSafe(bracketId.value);
+  if (twitch) lpExportMeta.twitch = lpExportTextSafe(twitch.value);
+  if (youtube) lpExportMeta.youtube = lpExportTextSafe(youtube.value);
+  if (perDay) {
+    const n = Number(perDay.value);
+    lpExportMeta.perDay = isFinite(n) ? Math.max(0, Math.min(30, Math.round(n))) : 0;
+  }
 }
 function lpExportMatch(ev, S, list) {
   const lines = [];
@@ -9593,23 +9754,22 @@ function lpExportMatch(ev, S, list) {
   sortedByPoints.forEach(function(item, i) { pointsPos[item.row.id] = i + 1; });
 
   lines.push('{{Bracket|Bracket/2|id=' + lpExportBracketIdentifier(ev));
-  lines.push('');
   lines.push('|R1M1={{Match|finished=' + (allFinished ? '1' : '0') + '|showgamedetails=false');
-  lines.push('    |p_kill=' + fmtT(T(ev.scoring.killPoints || 0)));
+  lines.push('|p_kill=' + fmtT(T(ev.scoring.killPoints || 0)));
   const placeLine = [];
   for (let i = 1; i <= list.length; i++) {
     placeLine.push('p' + i + '=' + fmtT(T(ev.scoring.placement[i] || 0)));
   }
-  if (placeLine.length) lines.push('    |' + placeLine.join(' |'));
+  if (placeLine.length) lines.push('|' + placeLine.join('|'));
   const common = ['twitch=', 'youtube='];
   if (S.usingMP) common.push('matchpoint=' + fmtT(S.thT));
   if (lpExportMeta.bg) common.push('bg=' + lpExportMeta.bg);
-  lines.push('    |' + common.join('|'));
+  lines.push('|' + common.join('|'));
   ev.matches.forEach(function(m, i) {
     const games = list.map(function(item) { return item.row.games[i]; })
       .filter(function(g) { return g && g.participated; });
     const finished = games.length > 0 && games.every(function(g) { return g.hasResult; });
-    lines.push('    |map' + (i + 1) + '={{Map|date=' + lpExportMapDateTime(i) +
+    lines.push('|map' + (i + 1) + '={{Map|date=' + lpExportMapDateTime(i) +
       '|finished=' + (finished ? '1' : '0') +
       '|map=' + lpExportTextSafe(lpExportMapName(m)) + '|vod=}}');
   });
@@ -9633,11 +9793,192 @@ function lpExportMatch(ev, S, list) {
     r.games.forEach(function(g, i) {
       if (g.participated && g.hasResult) parts.push('m' + (i + 1) + '={{MS|p=' + fmtT(g.totalT) + '}}');
     });
-    lines.push('    |opponent' + (index + 1) + '={{' + (teamMode ? 'TeamOpponent' : 'SoloOpponent') +
+    lines.push('|opponent' + (index + 1) + '={{' + (teamMode ? 'TeamOpponent' : 'SoloOpponent') +
       '|' + parts.join('|') + '}}');
   });
   lines.push('}}');
   lines.push('}}');
+  return lines.join('\n') + '\n';
+}
+/* 找出每局同分、且 tiebreaker 有效值相同的选手组，供手动区分 */
+function lpExportTiebreakAudit(ev, list, maFlags) {
+  const out = [];
+  const teamMode = ev.mode === 'trio';
+  const nameOf = function(item) {
+    const r = item.row;
+    if (teamMode) return lpExportTeamCode(r.comp, 'trio');
+    const solo = lpExportSoloParts(r.comp);
+    return solo.player || (r.comp && r.comp.name) || '?';
+  };
+  ev.matches.forEach(function(m, mi) {
+    if (maFlags[mi]) return;
+    const groups = {};
+    list.forEach(function(item, oi) {
+      const g = item.row.games[mi];
+      if (!g || !g.participated || !g.hasResult) return;
+      (groups[g.totalT] = groups[g.totalT] || []).push({ g: g, oi: oi, item: item });
+    });
+    Object.keys(groups).forEach(function(scoreKey) {
+      const grp = groups[scoreKey];
+      if (grp.length < 2) return;
+      const byTb = {};
+      grp.forEach(function(x) {
+        const tb = (x.g.killT || 0) > 0 ? (x.g.killT || 0) : 0;
+        (byTb[tb] = byTb[tb] || []).push(x);
+      });
+      Object.keys(byTb).forEach(function(tbKey) {
+        const sub = byTb[tbKey];
+        if (sub.length < 2) return;
+        const tb = Number(tbKey);
+        const names = sub.map(function(x) {
+          return 'opponent' + (x.oi + 1) + ' ' + lpExportTextSafe(nameOf(x.item));
+        });
+        out.push('map' + (mi + 1) + ' m' + (mi + 1) + ' · ' + fmtT(Number(scoreKey)) + '分 · ' +
+          (tb > 0 ? 'tiebreaker=' + tb : 'tiebreaker未写（=0）') + '：' + names.join('、'));
+      });
+    });
+  });
+  return out;
+}
+/* PUBG / APEX 风格：{{MS|名次|击败}}，总分交给 Bracket 模板按 p_kill / pN 计算 */
+function lpExportKillPlace(ev, S, list) {
+  const lines = [];
+  const allFinished = ev.matches.length > 0 && ev.matches.every(function(m, i) {
+    const games = list.map(function(item) { return item.row.games[i]; })
+      .filter(function(g) { return g && g.participated; });
+    return games.length > 0 && games.every(function(g) { return g.hasResult; });
+  });
+  const pointCounts = {};
+  list.forEach(function(item) { pointCounts[item.row.totalT] = (pointCounts[item.row.totalT] || 0) + 1; });
+  const sortedByPoints = list.slice().sort(function(a, b) { return b.row.totalT - a.row.totalT; });
+  const pointsPos = {};
+  sortedByPoints.forEach(function(item, i) { pointsPos[item.row.id] = i + 1; });
+  const placeTable = ev.scoring.placement || [];
+  const wudaoTable = ev.scoring.wudaoPlacement || {};
+  /* 新版永劫自定义解析按地图名识别武道局：该局没有击败分、同分排名关闭 */
+  const maFlags = ev.matches.map(function(m) {
+    return lpExportMapName(m) === 'Martial Arts Showdown';
+  });
+  /* 每局同分计数：tiebreaker（击败分×10）只对非武道局、且该局有同分时生成 */
+  const gameTieCounts = ev.matches.map(function(_, mi) {
+    const counts = {};
+    list.forEach(function(item) {
+      const g = item.row.games[mi];
+      if (g && g.participated && g.hasResult && !maFlags[mi]) {
+        counts[g.totalT] = (counts[g.totalT] || 0) + 1;
+      }
+    });
+    return counts;
+  });
+
+  const section = lpExportTextSafe(lpExportMeta.section || '');
+  if (section) lines.push('==' + section + '==');
+  const bracketId = lpExportTextSafe(lpExportMeta.bracketId || '') || lpExportBracketIdentifier(ev);
+  lines.push('{{Bracket|Bracket/2|id=' + bracketId);
+  lines.push('|R1M1={{Match|finished=' + (allFinished ? '1' : '0'));
+  lines.push('|p_kill=' + fmtT(T(ev.scoring.killPoints || 0)));
+  const killPtT = T(ev.scoring.killPoints || 0);
+  const killPtBase = killPtT / 10;
+  const coefOf = function(place) {
+    const c = num(ev.scoring.killCoef ? ev.scoring.killCoef[place] : null);
+    /* 与页面计分一致：系数按十分之一精度取整，超出精度的值不参与计算 */
+    return (c != null && c >= 0) ? T(c) / 10 : 1;
+  };
+  /* 模板的每杀得分：pN_kill（缺省回退 p_kill）；按写出的两位小数核算 */
+  const rateOf = function(place) {
+    return Math.round(killPtBase * coefOf(place) * 100) / 100;
+  };
+  const rateLine = [];
+  for (let i = 1; i <= list.length; i++) {
+    if (coefOf(i) === 1) continue;
+    rateLine.push('p' + i + '_kill=' + String(rateOf(i)));
+  }
+  if (killPtT && rateLine.length) lines.push('|' + rateLine.join('|'));
+  const placeLine = [];
+  for (let i = 1; i <= list.length; i++) {
+    placeLine.push('p' + i + '=' + fmtT(T(ev.scoring.placement[i] || 0)));
+  }
+  if (placeLine.length) lines.push('|' + placeLine.join('|'));
+  const twitch = lpExportTextSafe(lpExportMeta.twitch || '');
+  const youtube = lpExportTextSafe(lpExportMeta.youtube || '');
+  let common = '|twitch=' + twitch + '|youtube=' + youtube;
+  if (S.usingMP) common += '|matchpoint=' + fmtT(S.thT);
+  lines.push(common);
+  ev.matches.forEach(function(m, i) {
+    const games = list.map(function(item) { return item.row.games[i]; })
+      .filter(function(g) { return g && g.participated; });
+    const finished = games.length > 0 && games.every(function(g) { return g.hasResult; });
+    /* 武道排名分写进该局 Map：只写与 Match 级天人表不同的档位 */
+    let mapPts = '';
+    if (m.type === 'wudao') {
+      for (let r = 1; r <= list.length; r++) {
+        const wT = T(wudaoTable[r] || 0);
+        if (wT !== T(placeTable[r] || 0)) mapPts += '|p' + r + '=' + fmtT(wT);
+      }
+    }
+    const heroParams = lpExportHeroMapParams(ev, m, list, i);
+    lines.push('|map' + (i + 1) + '={{Map|date=' + lpExportKpMapDate(i) +
+      '|finished=' + (finished ? '1' : '0') +
+      '|map=' + lpExportTextSafe(lpExportMapName(m)) + '|vod=' + mapPts + heroParams + '}}');
+  });
+  const teamMode = ev.mode === 'trio';
+  lpExportAuditReset();
+  list.forEach(function(item, index) {
+    const r = item.row;
+    const solo = teamMode ? null : lpExportSoloParts(r.comp);
+    const parts = [teamMode ? lpExportTeamCode(r.comp, 'trio') : solo.player];
+    if (!teamMode && solo.team) parts.push('team=' + solo.team);
+    LP_EXPORT_AUDIT.total++;
+    const teamResolved = teamMode ? !!lpExportTeamKey(r.comp) : (!solo.prefix || !!solo.teamKey);
+    if (teamResolved) {
+      LP_EXPORT_AUDIT.matched++;
+    } else {
+      lpExportAuditMiss(r.comp && r.comp.name);
+    }
+    if (r.carryT) parts.push('startingpoints=' + fmtT(r.carryT));
+    const tieCount = pointCounts[r.totalT] || 1;
+    if (tieCount > 1 || item.rank !== pointsPos[r.id]) parts.push('placement=' + item.rank);
+    r.games.forEach(function(g, i) {
+      if (!g.participated) return;
+      if (!g.hasResult) { parts.push('m' + (i + 1) + '={{MS||}}'); return; }
+      const ma = maFlags[i] || g.wudao;
+      /* 武道局只写名次（没有击败分）；其余局写名次 + 击败 */
+      let ms = 'm' + (i + 1) + '={{MS|' + (g.placement == null ? '' : g.placement) +
+        '|' + (g.wudao ? '' : String(g.kills == null ? 0 : g.kills));
+      /* 按模板核算：该局名次分（武道局用 Map 上的 pN 覆盖）+ 击败 × pN_kill */
+      const table = g.wudao ? wudaoTable : placeTable;
+      const lpPlace = (g.placement != null && g.placement >= 1 && g.placement <= list.length)
+        ? T(table[g.placement] || 0) / 10 : 0;
+      let lpRate = 0;
+      if (!ma) {
+        if (g.placement != null && g.placement >= 1 && g.placement <= list.length) {
+          lpRate = rateOf(g.placement);
+        } else {
+          lpRate = Infinity;
+          for (let j = 1; j <= list.length; j++) lpRate = Math.min(lpRate, rateOf(j));
+          if (!isFinite(lpRate)) lpRate = killPtBase;
+        }
+      }
+      const lpCalc = lpPlace + (ma ? 0 : (g.kills == null ? 0 : g.kills)) * lpRate;
+      // 模板仍算不出的差异（赛点加成等）才用 p= 覆盖该局最终分
+      if (Math.abs(lpCalc - g.totalT / 10) > 0.0001) ms += '|p=' + fmtT(g.totalT);
+      // 单局同分：击败分（十分位）×10；同分同击败的最终次序在 wiki 上手动调整
+      if (!ma && (gameTieCounts[i][g.totalT] || 0) > 1 && g.killT > 0) {
+        ms += '|tiebreaker=' + String(g.killT);
+      }
+      parts.push(ms + '}}');
+    });
+    lines.push('|opponent' + (index + 1) + '={{' + (teamMode ? 'TeamOpponent' : 'SoloOpponent') +
+      '|' + parts.join('|') + '}}');
+  });
+  lines.push('}}');
+  lines.push('}}');
+  const tbAudit = lpExportTiebreakAudit(ev, list, maFlags);
+  if (tbAudit.length) {
+    lines.push('<!-- tiebreaker 同值提醒（同分且同击败分，需手动区分；改完可删除本段）：');
+    tbAudit.forEach(function(s) { lines.push(s); });
+    lines.push('-->');
+  }
   return lines.join('\n') + '\n';
 }
 function lpExportWiki(ev, S, list) {
@@ -9645,10 +9986,10 @@ function lpExportWiki(ev, S, list) {
   ev.matches.forEach(function(meta, i) { head.push('Game ' + (i + 1)); });
   head.push('Pts');
   const out = [];
-  out.push('{| class="wikitable" style="text-align:center;"');
-  out.push('|+ ' + lpExportTitle(ev));
+  out.push('{| class="wikitable" style="text-align:left;"');
+  out.push('|+' + lpExportTitle(ev));
   out.push('|-');
-  out.push('! ' + head.join(' !! '));
+  out.push('!' + head.join('!!'));
   list.forEach(function(item) {
     const r = item.row;
     const cells = [String(item.rank), lpExportTextSafe(r.comp.name) || 'TBD'];
@@ -9657,7 +9998,7 @@ function lpExportWiki(ev, S, list) {
     });
     cells.push(fmtT(r.totalT));
     out.push('|-');
-    out.push('| ' + cells.join(' || '));
+    out.push('|' + cells.join('||'));
   });
   out.push('|}');
   if (S.champion && S.byId[S.champion.compId] &&
@@ -9674,12 +10015,16 @@ function lpExportBuild() {
   if (lpExportFormat === 'wiki' || !data.ev.matches.length) {
     return lpExportWiki(data.ev, data.S, data.list);
   }
+  if (lpExportFormat === 'kp') {
+    return lpExportKillPlace(data.ev, data.S, data.list);
+  }
   return lpExportMatch(data.ev, data.S, data.list);
 }
 function lpExportRenderAudit(ev) {
   const box = document.getElementById('lp-export-audit');
   if (!box) return;
-  const show = !!ev && lpExportFormat === 'match' && ev.matches.length > 0 && LP_EXPORT_AUDIT.total > 0;
+  const show = !!ev && (lpExportFormat === 'match' || lpExportFormat === 'kp') &&
+    ev.matches.length > 0 && LP_EXPORT_AUDIT.total > 0;
   box.classList.toggle('hidden', !show);
   if (!show) { box.innerHTML = ''; return; }
   const en = LANG === 'en';
@@ -9694,15 +10039,23 @@ function lpExportRenderAudit(ev) {
 function lpExportRender() {
   lpExportReadMetaFields();
   const match = document.getElementById('lpfmt-match');
+  const kp = document.getElementById('lpfmt-kp');
   const wiki = document.getElementById('lpfmt-wiki');
   const fields = document.getElementById('lp-export-match-fields');
+  const kpFields = document.getElementById('lp-export-kp-fields');
+  const bgField = document.getElementById('lp-export-bg-field');
   const noteMatch = document.getElementById('lp-export-note-match');
+  const noteKp = document.getElementById('lp-export-note-kp');
   const noteWiki = document.getElementById('lp-export-note-wiki');
   const text = document.getElementById('lp-export-text');
   if (match) match.className = 'chip' + (lpExportFormat === 'match' ? ' active' : '');
+  if (kp) kp.className = 'chip' + (lpExportFormat === 'kp' ? ' active' : '');
   if (wiki) wiki.className = 'chip' + (lpExportFormat === 'wiki' ? ' active' : '');
-  if (fields) fields.classList.toggle('hidden', lpExportFormat !== 'match');
+  if (fields) fields.classList.toggle('hidden', lpExportFormat === 'wiki');
+  if (kpFields) kpFields.classList.toggle('hidden', lpExportFormat !== 'kp');
+  if (bgField) bgField.classList.toggle('hidden', lpExportFormat === 'kp');
   if (noteMatch) noteMatch.classList.toggle('hidden', lpExportFormat !== 'match');
+  if (noteKp) noteKp.classList.toggle('hidden', lpExportFormat !== 'kp');
   if (noteWiki) noteWiki.classList.toggle('hidden', lpExportFormat !== 'wiki');
   if (text) text.value = lpExportBuild();
   lpExportRenderAudit(getActiveEvent());
@@ -9717,8 +10070,14 @@ function openLpExport() {
     match.disabled = !data.ev.matches.length;
     match.title = data.ev.matches.length ? '' : '还没有对局，无法生成单日 Match';
   }
+  const kp = document.getElementById('lpfmt-kp');
+  if (kp) {
+    kp.disabled = !data.ev.matches.length;
+    kp.title = data.ev.matches.length ? '' : '还没有对局，无法生成击败/排名 Match';
+  }
   lpExportPrepareMeta(data.ev);
-  lpExportFormat = data.ev.matches.length ? 'match' : 'wiki';
+  if (!data.ev.matches.length) lpExportFormat = 'wiki';
+  else if (lpExportFormat === 'wiki') lpExportFormat = 'match';
   document.getElementById('lp-export-modal').className = 'modal';
   lpExportRender();
 }
@@ -9727,7 +10086,11 @@ function closeLpExport() {
   if (modal) modal.className = 'modal hidden';
 }
 function lpExportSetFormat(format) {
-  if (format !== 'match' && format !== 'wiki') return;
+  if (format !== 'match' && format !== 'kp' && format !== 'wiki') return;
+  if (format !== 'wiki') {
+    const ev = getActiveEvent();
+    if (ev && !ev.matches.length) return;
+  }
   lpExportFormat = format;
   lpExportRender();
 }
@@ -13711,6 +14074,7 @@ function normalizePublicMeta(m, vis) {
     folder: folder,
     tags: cleanPublicTags(vis && vis.tags, folder),
     name: m.name || '未命名赛事',
+    nameEn: String(m.nameEn || '').trim().slice(0, 120),
     mode: m.mode === 'solo' ? 'solo' : 'trio',
     order: isFinite(visOrder) ? visOrder : (Number(m.order || 0) || 0),
     locked: !!m.locked,
@@ -13772,7 +14136,7 @@ async function refreshPublicLibrary(manual) {
   try {
     const res = throwIfDbError(await cloud.db.collection('published_events')
       .field({
-        _id: true, eventId: true, folder: true, name: true, mode: true, order: true,
+        _id: true, eventId: true, folder: true, name: true, nameEn: true, mode: true, order: true,
         locked: true, rev: true, updatedAt: true, updatedByName: true,
         ownerUid: true, ownerName: true, publishedAt: true
       })
@@ -13865,6 +14229,7 @@ function buildPublicOrganizeDraft() {
     return {
       docId: m.docId,
       name: m.name,
+      nameEn: publicMetaEnglishName(m),
       mode: m.mode,
       hidden: !!m.hidden,
       locked: !!m.locked,
@@ -14039,7 +14404,8 @@ function renderPublicOrganize(keepScroll) {
       ' ondrop="event.preventDefault()" ondragend="onPublicOrganizeDragEnd()">' +
       '<span class="org-handle" title="拖动排序">⋮⋮</span>' +
       '<div class="org-main">' +
-        '<div class="org-name">' + esc(e.name) + badges + '</div>' +
+        '<div class="org-name"><span data-noi18n>' +
+          esc(LANG === 'en' && e.nameEn ? e.nameEn : e.name) + '</span>' + badges + '</div>' +
         '<div class="org-meta">' + esc(meta) + '</div>' +
         '<div class="org-tags">' + tags +
           '<span class="org-tag-add">' +
@@ -14406,6 +14772,7 @@ async function openPublicEvent(docId) {
       docId: String(doc._id || docId),
       eventId: doc.eventId || ev.id || '',
       folder: doc.folder || '未分组',
+      nameEn: String(doc.nameEn || ev.nameEn || '').trim(),
       order: Number(doc.order || 0) || 0,
       rev: Number(doc.rev || 1) || 1,
       serverLocked: !!doc.locked,
@@ -14434,6 +14801,10 @@ async function openPublicEvent(docId) {
     placeDraft = null;
     lbFilter = { board: 'merged', group: null };
     lastChampionKey = null;
+    if (listed) {
+      listed.name = ev.name || listed.name;
+      listed.nameEn = String(doc.nameEn || ev.nameEn || listed.nameEn || '').trim();
+    }
     updateDirtyNote();
     closePublicModal();
     mirrorPublicToLinkedLocal(ev, { docId: meta.docId, rev: meta.rev, hidden: meta.hidden,
@@ -15429,6 +15800,7 @@ async function flushRemoteSave(force) {
     const payload = {
       event: snapObj,
       name: ev.name,
+      nameEn: ev.nameEn || '',
       mode: ev.mode,
       locked: ctx.kind === 'public' ? !!ctx.meta.serverLocked : !!ev.locked,
       rev: cloud.cmd.inc(1),
@@ -15475,6 +15847,7 @@ async function flushRemoteSave(force) {
     if (entry) {
       entry.rev = newRev;
       entry.name = ev.name;
+      entry.nameEn = ev.nameEn || '';
       entry.mode = ev.mode;
       entry.locked = ctx.kind === 'public' ? !!ctx.meta.serverLocked : !!ev.locked;
       entry.updatedByName = nowName;
@@ -15531,6 +15904,7 @@ async function replaceActivePublicFromDoc(doc) {
     docId: String(doc._id || activePublicDocId),
     eventId: doc.eventId || ev.id || '',
     folder: doc.folder || '未分组',
+    nameEn: String(doc.nameEn || ev.nameEn || '').trim(),
     order: Number(doc.order || 0) || 0,
     rev: Number(doc.rev || 1) || 1,
     serverLocked: !!doc.locked,
@@ -15560,6 +15934,7 @@ async function replaceActivePublicFromDoc(doc) {
   if (entry) {
     entry.rev = meta.rev;
     entry.name = ev.name;
+    entry.nameEn = meta.nameEn;
     entry.mode = ev.mode;
     entry.locked = meta.serverLocked;
     entry.updatedByName = meta.updatedByName;
@@ -15667,6 +16042,7 @@ function applyRemoteEventToLocalEvent(remoteEv, localId, link, rev, opts) {
   if (entry) {
     entry.rev = link.rev;
     entry.name = clone.name;
+    entry.nameEn = clone.nameEn || '';
     entry.mode = clone.mode;
     entry.locked = !!clone.locked;
     if (opts.updatedByName) entry.updatedByName = opts.updatedByName;
@@ -16140,6 +16516,7 @@ async function publishOneLocalEvent(ev, folder, order) {
     eventId: ev.id || uid(),
     folder: folder,
     name: ev.name,
+    nameEn: ev.nameEn || '',
     mode: ev.mode,
     locked: !!ev.locked,
     event: eventJson,
@@ -18408,6 +18785,16 @@ const EN = {
   '基于当前榜单生成；原来的赛事 JSON 和评级图片导出不受影响。':
     'Generated from the current standings; the existing event JSON and tier-list image exports are unchanged.',
   '单日 Match': 'Single-day Match',
+  '击败/排名 Match': 'Kills / Placement Match',
+  '章节标题': 'Section title',
+  '如 Grand Finals；留空不输出': 'e.g. Grand Finals; leave blank to omit',
+  '留空自动生成': 'Leave blank to auto-generate',
+  '频道名，可留空': 'Channel name (optional)',
+  '每天局数': 'Games per day',
+  '0 = 不分天': '0 = no daily split',
+  'PUBG / APEX 风格：每局用 {{MS|名次|击败}} 记录，p_kill 和 p1..pN 沿用当前赛制，Liquipedia 会自动按排名分和击败分算总分；击败系数写成 pN_kill。英雄选择从 BP 板自动写进 Map 的 tNhS 参数；镜像局会把镜像阵容写给该局所有参赛队伍。武道排名分写在该局 Map 的 pN 参数上，武道局不再默认写 p=；单局同分按「总分 > 击败分 > 生存排名」排序，tiebreaker 写击败分×10（十分位整数）；同分同击败的最终次序可手动调整，导出末尾会附 tiebreaker 同值提醒（需新版永劫自定义模块）。赛点加成等模板仍算不出的差异会自动写进该局 MS 的 p=。章节标题、Bracket ID、Twitch/YouTube 可留空后补；每天局数用于多日赛，0 表示不按天重置时间。':
+    'PUBG / APEX style: each game is recorded as {{MS|placement|kills}}; p_kill and p1..pN come from the current scoring, and Liquipedia computes totals from placement and kill points; kill multipliers are written as pN_kill. Hero picks from the BP board are written to each Map as tNhS parameters; on mirror matches the shared mirror lineup is written for every participant. Martial Artist placement points go on that game\'s Map parameters (pN), so Martial Artist games no longer use p= by default. Single-game ties are ranked by total points > kill points > survival placement via MS tiebreaker = kill points × 10 (tenths); final same-score/same-kill order can be adjusted manually; a duplicate-tiebreaker reminder is appended at the end of the export (Naraka custom modules). Games whose points still differ from the template calculation (match-point bonus, etc.) get their actual points written into MS via p=. Section title, Bracket ID and Twitch/YouTube can be left blank for later; games per day splits multi-day schedules — 0 means no daily time reset.',
+  '还没有对局，无法生成击败/排名 Match': 'No games yet; a kills/placement Match cannot be generated',
   '通用 Wiki 表格': 'Generic Wiki Table',
   '比赛日期': 'Match date',
   '首局时间': 'First game time',
@@ -19779,6 +20166,8 @@ function setLang(lang, persist) {
   }
   if (appView !== 'sim' && appView !== 'rating') {
     try { renderTopbar(); } catch (e) {}
+    try { renderHistorySidebar(); } catch (e) {}
+    try { renderPublicList(); } catch (e) {}
     const evNow = getActiveEvent();
     if (evNow) {
       try { renderNotes(evNow); } catch (e) {}

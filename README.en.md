@@ -12,6 +12,8 @@ The live site opens on **Public Events**: a collapsible event history grouped by
 
 The public library requires one-time CloudBase setup by the admin; see [Public event library & member editing](#public-event-library--member-editing-optional). Without it, the page is a purely local tool, and opening `index.html` directly goes straight to the Local Station.
 
+Event data is also available as read-only JSON at `https://jiestandings.com/api/v1/`; see [Data API](#data-api).
+
 ## Features
 
 ### Formats
@@ -97,7 +99,7 @@ An independent labeling system (separate from groups) for regions, divisions, te
   - **Rank coloring**: separate rule sets for the Overall board and A/B/C group boards (e.g. gray for ranks 5–8), coloring whole rows; group boards inherit the Overall colors until edited; use “Use Overall Colors” to restore inheritance
   - Fixed layout kicks in only after you change a column width (overflow gets ellipsized); untouched layouts look exactly as before
 - **Compact / Full table toggle**: collapses/expands the Carry-in + per-game columns as a unit — handy for streaming and casting
-- **Liquipedia export** (standings header; members only; separate from the existing JSON/image exports): the button is only shown to signed-in accounts with member access; signed-out visitors, anonymous visitors and pending accounts never see it. It generates a single-day `Bracket/2` + `Match` block by default: one `Map` per game, carry-in points as `startingpoints`, each game score as `MS|p`, and tie/necessary final placements as `placement`. The dialog also accepts a date, first-game time, game interval and `bg`, and can switch to a generic MediaWiki table. Copy Code and `.txt` download are included. Team names and overseas player names use built-in presets (logo or exact alias → Liquipedia code; Solo and Trios stored separately). The dialog shows a "Teams / Players N/N" check and lists any unmatched names, which are exported unchanged so presets can be added later
+- **Liquipedia export** (standings header; members only; separate from the existing JSON/image exports): the button is only shown to signed-in accounts with member access; signed-out visitors, anonymous visitors and pending accounts never see it. It generates a single-day `Bracket/2` + `Match` block by default: one `Map` per game, carry-in points as `startingpoints`, each game score as `MS|p`, and tie/necessary final placements as `placement`. The dialog also accepts a date, first-game time, game interval and `bg`, and can switch to a generic MediaWiki table. A Kills / Placement mode formats each game as `{{MS|placement|kills}}` in PUBG / APEX style, with `p_kill` and `p1..pN` taken from the current scoring plus optional section title, bracket ID, Twitch/YouTube and games-per-day (multi-day dates reset to the first-game time). kill multipliers are written as `pN_kill`; hero picks from the BP board are written to each game's `Map` as `tNhS` parameters (mirror matches write the shared mirror lineup for every participant); Martial Artist placement points go on that game's `Map` parameters (`pN`) instead of a per-game `p=`; single-game ties are ranked by total points > kill points > survival placement via `MS` `tiebreaker=<kill points × 10>` (tenths; final same-score/same-kill order can be adjusted manually, with a duplicate-tiebreaker reminder appended at the end of the export; requires the Naraka custom modules); games the template still cannot derive exactly (match-point bonus) are pinned with the per-game `MS` `p=` value, and Match Point events get `matchpoint=`. Exported code is left-aligned with no indentation. Copy Code and `.txt` download are included. Team names and overseas player names use built-in presets (logo or exact alias → Liquipedia code; Solo and Trios stored separately). The dialog shows a "Teams / Players N/N" check and lists any unmatched names, which are exported unchanged so presets can be added later
 - **Match point champions are pinned to rank 1 immediately**, everyone else shifts down one
 - Trios events always count in teams; Solo stays in players
 
@@ -310,6 +312,52 @@ Import the files under `赛事数据/` by folder, then select them in **Bulk Man
 - Accounts support email + password registration and password sign-in. Registration takes two steps: verify the email, then set a password; resending the code does not clear the password already typed. If a password is forgotten, click **Forgot Password** below the password form, then verify the email, set a new password, and sign in. The reset interface is only reachable through that entry. Old accounts created with verification codes that have no password can also use Forgot Password to set one. **Email Code** sign-in remains available and does not change the password.
 - Editing the same local event in multiple tabs of one browser is last-write-wins for localStorage; use one tab while editing. Public writes are still protected by the `rev` lock, and stale tabs get a conflict notice.
 - Anonymous sign-in must stay enabled: in the current CloudBase environment, unauthenticated database queries fail with an internal error, so the page uses an anonymous session to read public data. Disabling it makes visitors see a load error.
+
+## Data API
+
+The live site exposes a read-only JSON API backed by the CloudBase public library:
+
+- **Single-event detail is live**: `/api/v1/events/{docId}.json` is served by a Pages Function that reads CloudBase and computes standings, per-match results and MVPs, cached for ~30 seconds. Event IDs (`id-...`) are accepted too.
+- **Event list / all MVPs / API index are snapshots**: Cloudflare's Free plan allows only 10 ms CPU per Pages Function request, too little to scan the whole library. These files are generated from CloudBase by `scripts/build_api_live.py` and refreshed on deploy.
+
+| URL | Contents | Source |
+| --- | --- | --- |
+| `https://jiestandings.com/api/v1/index.json` | API metadata, version, event / match / MVP counts | Snapshot |
+| `https://jiestandings.com/api/v1/events.json` | Event summaries: name, mode, folder, competitors, matches, champion, detail URL | Snapshot |
+| `https://jiestandings.com/api/v1/events/{docId}.json` | Full event: competitors, final standings, per-match results, match top score, MVP, match point and champion | **Live** |
+| `https://jiestandings.com/api/v1/mvps.json` | Every match MVP / Martial Artist champion (unresolved ties listed separately) | Snapshot |
+
+```js
+const list = await fetch('https://jiestandings.com/api/v1/events.json').then(r => r.json());
+const detail = await fetch(list.events[0].apiUrl).then(r => r.json());
+console.log(detail.event.name, detail.standings[0].name, detail.standings[0].totalPoints);
+// Per-match data lives in detail.matches: results, top score, mvp, match point state
+```
+
+- `standings` uses the same scoring as the site: carry-in, placement points, kill points and match-point bonuses; `matches[].results` holds each match's per-competitor results.
+- `mvp` is the MVP / Martial Artist champion derived from the match's highest score, with the selected player for trios. It is marked `pending` when a tie has not been resolved.
+- All points keep one decimal place; `matchNumber` starts at 1. `docId` is the public-library document ID; `eventId` is the event's own ID.
+- Hidden events, `赛事数据/测试数据/` and empty events with no competitors are excluded.
+- Refresh snapshots with `python scripts/build_api_live.py` (anonymous read-only CloudBase; no keys needed). If CloudBase is unavailable, detail falls back to the snapshot with `X-API-Source: snapshot`.
+- Live detail needs Pages Functions: deploy from the repository root with `npx wrangler pages deploy .`. Dragging the folder into the Cloudflare dashboard uploads static assets only, so detail will return the last generated snapshot instead.
+- `scripts/build_api.py` remains as an offline fallback generator from `赛事数据/`; it overwrites the live snapshots and is normally not needed.
+
+## Liquipedia API tool
+
+`scripts/liquipedia_api.py` is a local, read-only CLI for the Liquipedia Naraka wiki (page search, wikitext, category listing). It is not wired into the site.
+
+```bash
+python scripts/liquipedia_api.py siteinfo
+python scripts/liquipedia_api.py search "NBPL 2026 Autumn"
+python scripts/liquipedia_api.py page "NBPL/2026/Autumn/Trios/Finals" --out finals.wiki
+python scripts/liquipedia_api.py pages "NBPL/2026/Autumn/Trios/Finals" "NBPL/2026/Autumn/Solo/Finals" --out-dir ./liquipedia
+python scripts/liquipedia_api.py api action=query meta=siteinfo
+```
+
+- Follows Liquipedia's API terms: custom User-Agent with contact info, gzip required, at most **1 request per 2 seconds** (`action=parse`: 1 per 30 seconds). The tool waits automatically and caches responses for 1 hour under `%LOCALAPPDATA%\jiestandings_liquipedia_cache`.
+- Read-only: write actions (`edit`, `login`, etc.) are rejected. Automated wiki edits would need an approved Liquipedia bot account and are not included.
+- The fetched `NBPL/2026/Autumn/Trios/Finals` wikitext uses `{{Bracket|Bracket/2L2D|...}}` + `{{TeamOpponent|...|m1={{MS|p=...}}}}`, the same structure as the site's Liquipedia export.
+- Page-content requests can take 20–30 seconds depending on the network; the default timeout is 60 seconds and repeated queries hit the local cache.
 
 ## Usage notes
 

@@ -1,0 +1,27 @@
+{
+  "api": "jiestandings",
+  "apiVersion": 1,
+  "generatedAt": "2026-12-02T12:07:37Z",
+  "siteUrl": "https://jiestandings.com",
+  "basePath": "/api/v1",
+  "source": "cloudbase-snapshot",
+  "counts": {
+    "events": 47,
+    "matches": 241,
+    "mvps": 239,
+    "pendingMvps": 2,
+    "soloEvents": 25,
+    "trioEvents": 22
+  },
+  "endpoints": {
+    "events": "/api/v1/events.json",
+    "event": "/api/v1/events/{docId}.json",
+    "mvps": "/api/v1/mvps.json"
+  },
+  "notes": [
+    "单场详情 /api/v1/events/{docId}.json 由 Pages Function 实时读取 CloudBase。",
+    "赛事列表、MVP 汇总和本文件是从 CloudBase 生成的快照（Cloudflare 免费版 CPU 限制）。",
+    "公开库更新后，运行 python scripts/build_api_live.py 再部署即可刷新快照。",
+    "隐藏赛事和没有参赛者的空壳赛事不会返回。"
+  ]
+}

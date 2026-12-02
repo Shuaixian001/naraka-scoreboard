@@ -1,0 +1,1092 @@
+{
+  "events": [
+    {
+      "bp": {
+        "cfg": {
+          "scope": "order",
+          "simu": false,
+          "soloLimit": 2,
+          "soloMinDistinct": 3,
+          "soloMaxTwice": 1,
+          "soloUnique": true,
+          "trioStart": 0,
+          "trioUnique": false,
+          "trioTeamCosts": {
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 3,
+            "5": 0,
+            "6": 0
+          },
+          "trioSameGameCosts": {
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          }
+        },
+        "games": {
+          "id-mw64e3u9-zukd6k": {
+            "picks": [
+              {
+                "compId": "id-mw64dlx6-11xcqg",
+                "slot": 0,
+                "heroId": 1000070,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mw6b72yd-ee92k2",
+                "slot": 0,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mw64dlx6-rxsaf8",
+                "slot": 0,
+                "heroId": 1000024,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mw64dlx6-ani8t3",
+                "slot": 0,
+                "heroId": 1000073,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mw64dlx6-nxe2wa",
+                "slot": 0,
+                "heroId": 1000026,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mw6b72yd-e7n98q",
+                "slot": 0,
+                "heroId": 1000020,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mw64dlx6-xny1ap",
+                "slot": 0,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mw6b72yd-4i91df",
+                "slot": 0,
+                "heroId": 1000009,
+                "cost": 0,
+                "step": 8
+              }
+            ],
+            "order": [
+              "id-mw64dlx6-11xcqg",
+              "id-mw6b72yd-ee92k2",
+              "id-mw64dlx6-rxsaf8",
+              "id-mw64dlx6-ani8t3",
+              "id-mw64dlx6-nxe2wa",
+              "id-mw6b72yd-e7n98q",
+              "id-mw64dlx6-xny1ap",
+              "id-mw6b72yd-4i91df"
+            ],
+            "groups": [
+              [
+                "id-mw64dlx6-11xcqg",
+                "id-mw6b72yd-ee92k2"
+              ],
+              [
+                "id-mw64dlx6-rxsaf8",
+                "id-mw64dlx6-ani8t3"
+              ],
+              [
+                "id-mw64dlx6-nxe2wa",
+                "id-mw6b72yd-e7n98q"
+              ],
+              [
+                "id-mw64dlx6-xny1ap",
+                "id-mw6b72yd-4i91df"
+              ]
+            ]
+          },
+          "id-mw64e3yt-uqirbj": {
+            "picks": [
+              {
+                "compId": "id-mw64dlx6-rxsaf8",
+                "slot": 0,
+                "heroId": 1000070,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mw64dlx6-ani8t3",
+                "slot": 0,
+                "heroId": 1000073,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mw64dlx6-nxe2wa",
+                "slot": 0,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mw6b72yd-e7n98q",
+                "slot": 0,
+                "heroId": 1000024,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mw64dlx6-xny1ap",
+                "slot": 0,
+                "heroId": 1000026,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mw6b72yd-4i91df",
+                "slot": 0,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mw64dlx6-11xcqg",
+                "slot": 0,
+                "heroId": 1000074,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mw6b72yd-ee92k2",
+                "slot": 0,
+                "heroId": 1000015,
+                "cost": 0,
+                "step": 8
+              }
+            ],
+            "order": [
+              "id-mw64dlx6-rxsaf8",
+              "id-mw64dlx6-ani8t3",
+              "id-mw64dlx6-nxe2wa",
+              "id-mw6b72yd-e7n98q",
+              "id-mw64dlx6-xny1ap",
+              "id-mw6b72yd-4i91df",
+              "id-mw64dlx6-11xcqg",
+              "id-mw6b72yd-ee92k2"
+            ],
+            "groups": [
+              [
+                "id-mw64dlx6-rxsaf8",
+                "id-mw64dlx6-ani8t3"
+              ],
+              [
+                "id-mw64dlx6-nxe2wa",
+                "id-mw6b72yd-e7n98q"
+              ],
+              [
+                "id-mw64dlx6-xny1ap",
+                "id-mw6b72yd-4i91df"
+              ],
+              [
+                "id-mw64dlx6-11xcqg",
+                "id-mw6b72yd-ee92k2"
+              ]
+            ]
+          },
+          "id-mw64e43p-8voypa": {
+            "picks": [
+              {
+                "compId": "id-mw64dlx6-nxe2wa",
+                "slot": 0,
+                "heroId": 1000070,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mw6b72yd-e7n98q",
+                "slot": 0,
+                "heroId": 1000015,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mw64dlx6-xny1ap",
+                "slot": 0,
+                "heroId": 1000073,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mw6b72yd-4i91df",
+                "slot": 0,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mw64dlx6-11xcqg",
+                "slot": 0,
+                "heroId": 1000026,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mw6b72yd-ee92k2",
+                "slot": 0,
+                "heroId": 1000024,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mw64dlx6-rxsaf8",
+                "slot": 0,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mw64dlx6-ani8t3",
+                "slot": 0,
+                "heroId": 1000031,
+                "cost": 0,
+                "step": 8
+              }
+            ],
+            "order": [
+              "id-mw64dlx6-nxe2wa",
+              "id-mw6b72yd-e7n98q",
+              "id-mw64dlx6-xny1ap",
+              "id-mw6b72yd-4i91df",
+              "id-mw64dlx6-11xcqg",
+              "id-mw6b72yd-ee92k2",
+              "id-mw64dlx6-rxsaf8",
+              "id-mw64dlx6-ani8t3"
+            ],
+            "groups": [
+              [
+                "id-mw64dlx6-nxe2wa",
+                "id-mw6b72yd-e7n98q"
+              ],
+              [
+                "id-mw64dlx6-xny1ap",
+                "id-mw6b72yd-4i91df"
+              ],
+              [
+                "id-mw64dlx6-11xcqg",
+                "id-mw6b72yd-ee92k2"
+              ],
+              [
+                "id-mw64dlx6-rxsaf8",
+                "id-mw64dlx6-ani8t3"
+              ]
+            ]
+          },
+          "id-mw64e4gt-ybgkz2": {
+            "picks": [
+              {
+                "compId": "id-mw64dlx6-xny1ap",
+                "slot": 0,
+                "heroId": 1000070,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mw6b72yd-4i91df",
+                "slot": 0,
+                "heroId": 1000073,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mw64dlx6-11xcqg",
+                "slot": 0,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mw6b72yd-ee92k2",
+                "slot": 0,
+                "heroId": 1000026,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mw64dlx6-rxsaf8",
+                "slot": 0,
+                "heroId": 1000024,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mw64dlx6-ani8t3",
+                "slot": 0,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mw64dlx6-nxe2wa",
+                "slot": 0,
+                "heroId": 1000028,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mw6b72yd-e7n98q",
+                "slot": 0,
+                "heroId": 1000020,
+                "cost": 0,
+                "step": 8
+              }
+            ],
+            "order": [
+              "id-mw64dlx6-xny1ap",
+              "id-mw6b72yd-4i91df",
+              "id-mw64dlx6-11xcqg",
+              "id-mw6b72yd-ee92k2",
+              "id-mw64dlx6-rxsaf8",
+              "id-mw64dlx6-ani8t3",
+              "id-mw64dlx6-nxe2wa",
+              "id-mw6b72yd-e7n98q"
+            ],
+            "groups": [
+              [
+                "id-mw64dlx6-xny1ap",
+                "id-mw6b72yd-4i91df"
+              ],
+              [
+                "id-mw64dlx6-11xcqg",
+                "id-mw6b72yd-ee92k2"
+              ],
+              [
+                "id-mw64dlx6-rxsaf8",
+                "id-mw64dlx6-ani8t3"
+              ],
+              [
+                "id-mw64dlx6-nxe2wa",
+                "id-mw6b72yd-e7n98q"
+              ]
+            ]
+          },
+          "id-mw64e5be-vc901n": {
+            "picks": [],
+            "order": [
+              "id-mw64dlx6-11xcqg",
+              "id-mw6b72yd-ee92k2",
+              "id-mw64dlx6-rxsaf8",
+              "id-mw64dlx6-ani8t3",
+              "id-mw64dlx6-nxe2wa",
+              "id-mw6b72yd-e7n98q",
+              "id-mw64dlx6-xny1ap",
+              "id-mw6b72yd-4i91df"
+            ],
+            "groups": [
+              [
+                "id-mw64dlx6-11xcqg",
+                "id-mw6b72yd-ee92k2"
+              ],
+              [
+                "id-mw64dlx6-rxsaf8",
+                "id-mw64dlx6-ani8t3"
+              ],
+              [
+                "id-mw64dlx6-nxe2wa",
+                "id-mw6b72yd-e7n98q"
+              ],
+              [
+                "id-mw64dlx6-xny1ap",
+                "id-mw6b72yd-4i91df"
+              ]
+            ]
+          }
+        },
+        "groupCount": 4,
+        "mirrors": [
+          {
+            "matchId": "id-mw64e5be-vc901n",
+            "heroes": [
+              1000070
+            ]
+          }
+        ],
+        "order": [
+          "id-mw64dlx6-nxe2wa",
+          "id-mw64dlx6-rxsaf8",
+          "id-mw64dlx6-11xcqg",
+          "id-mw64dlx6-xny1ap",
+          "id-mw64dlx6-ani8t3",
+          "id-mw6b72yd-ee92k2",
+          "id-mw6b72yd-e7n98q",
+          "id-mw6b72yd-4i91df"
+        ],
+        "preset": "points",
+        "trioGroupSize": 2,
+        "trioGroups": [
+          [
+            "id-mw64dlx6-11xcqg",
+            "id-mw6b72yd-ee92k2"
+          ],
+          [
+            "id-mw64dlx6-rxsaf8",
+            "id-mw64dlx6-ani8t3"
+          ],
+          [
+            "id-mw64dlx6-nxe2wa",
+            "id-mw6b72yd-e7n98q"
+          ],
+          [
+            "id-mw64dlx6-xny1ap",
+            "id-mw6b72yd-4i91df"
+          ]
+        ],
+        "v": 1
+      },
+      "compStyles": [],
+      "competitors": [
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw64dlx6-nxe2wa",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/xkg.webp",
+          "members": [],
+          "name": "XKG.ARano",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw64dlx6-rxsaf8",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/all.webp",
+          "members": [],
+          "name": "ALL.Henry",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw64dlx6-11xcqg",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/yzg.webp",
+          "members": [],
+          "name": "YZG.T225",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw64dlx6-xny1ap",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/shenzhen-te-su.webp",
+          "members": [],
+          "name": "SZ.TE.WF",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw64dlx6-ani8t3",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/ssone.webp",
+          "members": [],
+          "name": "SSONE.Frozt",
+          "tag": "SEA"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw6b72yd-ee92k2",
+          "logo": "assets/logos/2026JCUP_LOGOS/7oo.png",
+          "members": [],
+          "name": "7oo.Choice",
+          "tag": "AS"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw6b72yd-e7n98q",
+          "logo": "assets/logos/2026JCUP_LOGOS/own.png",
+          "members": [],
+          "name": "OWN.Zell",
+          "tag": "AS"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mw6b72yd-4i91df",
+          "logo": "assets/logos/2026JCUP_LOGOS/ars.png",
+          "members": [],
+          "name": "ARS.tryhard",
+          "tag": "NA"
+        }
+      ],
+      "groups": [],
+      "id": "id-mw6bqlt3-wl85z0",
+      "lb": {
+        "order": [
+          "rank",
+          "group",
+          "tag",
+          "name",
+          "carry",
+          "games",
+          "total",
+          "mp"
+        ],
+        "show": {
+          "rank": true,
+          "group": true,
+          "tag": true,
+          "name": true,
+          "carry": true,
+          "games": true,
+          "total": true,
+          "mp": true
+        },
+        "width": {
+          "rank": 44,
+          "group": 40,
+          "tag": 76,
+          "name": 0,
+          "carry": 56,
+          "games": 0,
+          "total": 68,
+          "mp": 140
+        },
+        "logo": true,
+        "hideMembers": false,
+        "showTitle": true,
+        "title": "",
+        "titleEn": "",
+        "mapNames": false,
+        "cell": {
+          "py": 8,
+          "px": 8,
+          "fs": 14
+        }
+      },
+      "locked": true,
+      "manualOrder": [],
+      "matchPoint": {
+        "bonusEnabled": true,
+        "bonusStep": 0.5,
+        "championOverride": null,
+        "enabled": false,
+        "maxMatches": 8,
+        "sameGameCanWin": false,
+        "threshold": 16
+      },
+      "matchTie": [
+        {
+          "k": "kill",
+          "dir": "desc"
+        },
+        {
+          "k": "place",
+          "dir": "asc"
+        }
+      ],
+      "matches": [
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mw64e3pn-ibb1i0",
+          "map": "火罗国",
+          "mvp": null,
+          "name": "",
+          "results": {
+            "id-mw64dlx6-11xcqg": {
+              "kills": null,
+              "placement": 2
+            },
+            "id-mw64dlx6-ani8t3": {
+              "kills": null,
+              "placement": 7
+            },
+            "id-mw64dlx6-nxe2wa": {
+              "kills": null,
+              "placement": 4
+            },
+            "id-mw64dlx6-rxsaf8": {
+              "kills": null,
+              "placement": 3
+            },
+            "id-mw64dlx6-xny1ap": {
+              "kills": null,
+              "placement": 1
+            },
+            "id-mw6b72yd-4i91df": {
+              "kills": null,
+              "placement": 5
+            },
+            "id-mw6b72yd-e7n98q": {
+              "kills": null,
+              "placement": 6
+            },
+            "id-mw6b72yd-ee92k2": {
+              "kills": null,
+              "placement": 8
+            }
+          },
+          "topPick": null,
+          "type": "wudao",
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mw64e3u9-zukd6k",
+          "map": "聚窟州·早晨",
+          "mvp": null,
+          "name": "",
+          "results": {
+            "id-mw64dlx6-11xcqg": {
+              "kills": 3,
+              "placement": 3
+            },
+            "id-mw64dlx6-ani8t3": {
+              "kills": 3,
+              "placement": 5
+            },
+            "id-mw64dlx6-nxe2wa": {
+              "kills": 0,
+              "placement": 8
+            },
+            "id-mw64dlx6-rxsaf8": {
+              "kills": 2,
+              "placement": 4
+            },
+            "id-mw64dlx6-xny1ap": {
+              "kills": 8,
+              "placement": 1
+            },
+            "id-mw6b72yd-4i91df": {
+              "kills": 0,
+              "placement": 7
+            },
+            "id-mw6b72yd-e7n98q": {
+              "kills": 2,
+              "placement": 2
+            },
+            "id-mw6b72yd-ee92k2": {
+              "kills": 0,
+              "placement": 6
+            }
+          },
+          "topPick": null,
+          "type": "tianti",
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mw64e3yt-uqirbj",
+          "map": "火罗国·阴天",
+          "mvp": null,
+          "name": "",
+          "results": {
+            "id-mw64dlx6-11xcqg": {
+              "kills": 2,
+              "placement": 5
+            },
+            "id-mw64dlx6-ani8t3": {
+              "kills": 2,
+              "placement": 2
+            },
+            "id-mw64dlx6-nxe2wa": {
+              "kills": 0,
+              "placement": 6
+            },
+            "id-mw64dlx6-rxsaf8": {
+              "kills": 3,
+              "placement": 3
+            },
+            "id-mw64dlx6-xny1ap": {
+              "kills": 9,
+              "placement": 1
+            },
+            "id-mw6b72yd-4i91df": {
+              "kills": 0,
+              "placement": 4
+            },
+            "id-mw6b72yd-e7n98q": {
+              "kills": 1,
+              "placement": 8
+            },
+            "id-mw6b72yd-ee92k2": {
+              "kills": 0,
+              "placement": 7
+            }
+          },
+          "topPick": null,
+          "type": "tianti",
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mw64e43p-8voypa",
+          "map": "龙隐洞天·朝露",
+          "mvp": null,
+          "name": "",
+          "results": {
+            "id-mw64dlx6-11xcqg": {
+              "kills": 3,
+              "placement": 2
+            },
+            "id-mw64dlx6-ani8t3": {
+              "kills": 0,
+              "placement": 8
+            },
+            "id-mw64dlx6-nxe2wa": {
+              "kills": 8,
+              "placement": 1
+            },
+            "id-mw64dlx6-rxsaf8": {
+              "kills": 1,
+              "placement": 4
+            },
+            "id-mw64dlx6-xny1ap": {
+              "kills": 2,
+              "placement": 7
+            },
+            "id-mw6b72yd-4i91df": {
+              "kills": 2,
+              "placement": 5
+            },
+            "id-mw6b72yd-e7n98q": {
+              "kills": 1,
+              "placement": 6
+            },
+            "id-mw6b72yd-ee92k2": {
+              "kills": 0,
+              "placement": 3
+            }
+          },
+          "topPick": null,
+          "type": "tianti",
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mw64e4gt-ybgkz2",
+          "map": "聚窟州·正午",
+          "mvp": null,
+          "name": "",
+          "results": {
+            "id-mw64dlx6-rxsaf8": {
+              "kills": 5,
+              "placement": 1
+            },
+            "id-mw64dlx6-nxe2wa": {
+              "kills": 1,
+              "placement": 3
+            },
+            "id-mw64dlx6-11xcqg": {
+              "kills": 3,
+              "placement": 4
+            },
+            "id-mw64dlx6-xny1ap": {
+              "kills": 4,
+              "placement": 2
+            },
+            "id-mw64dlx6-ani8t3": {
+              "kills": 0,
+              "placement": 5
+            },
+            "id-mw6b72yd-ee92k2": {
+              "kills": 0,
+              "placement": 6
+            },
+            "id-mw6b72yd-e7n98q": {
+              "kills": 1,
+              "placement": 7
+            },
+            "id-mw6b72yd-4i91df": {
+              "kills": 1,
+              "placement": 8
+            }
+          },
+          "topPick": null,
+          "type": "tianti",
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mw64e5be-vc901n",
+          "map": "火罗国·星夜",
+          "mvp": null,
+          "name": "",
+          "results": {
+            "id-mw64dlx6-xny1ap": {
+              "kills": 6,
+              "placement": 3
+            },
+            "id-mw64dlx6-11xcqg": {
+              "kills": 4,
+              "placement": 1
+            },
+            "id-mw64dlx6-nxe2wa": {
+              "kills": 6,
+              "placement": 2
+            },
+            "id-mw64dlx6-ani8t3": {
+              "kills": 2,
+              "placement": 4
+            },
+            "id-mw64dlx6-rxsaf8": {
+              "kills": 0,
+              "placement": 5
+            },
+            "id-mw6b72yd-ee92k2": {
+              "kills": 0,
+              "placement": 7
+            },
+            "id-mw6b72yd-e7n98q": {
+              "kills": 0,
+              "placement": 6
+            },
+            "id-mw6b72yd-4i91df": {
+              "kills": 0,
+              "placement": 8
+            }
+          },
+          "topPick": null,
+          "type": "tianti",
+          "typedRank": false
+        }
+      ],
+      "mode": "solo",
+      "name": "2026劫杯入围赛单排B组",
+      "nameEn": "2026 J Cup Closed Qualifiers Solo Group B",
+      "notes": "前四晋级劫杯小组赛，后四晋级败者组\n武道：T225 2:0 Choice; Henry 2:1 Frozt; Arano 2:1 Zell; WF 2:1 Tryhard;\n          T225 2:0 Arano; WF 2:1 Henry;\n          WF 2:1 T225",
+      "notesEn": "Versus:T225 2:0 Choice; Henry 2:1 Frozt; Arano 2:1 Zell; WF 2:1 Tryhard;\n          T225 2:0 Arano; WF 2:1 Henry;\n          WF 2:1 T225",
+      "rankStyles": [],
+      "scoring": {
+        "killCoef": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1
+        },
+        "killPoints": 1,
+        "placement": {
+          "1": 2.5,
+          "2": 1,
+          "3": 0.5,
+          "4": 0.5,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 0,
+          "18": 0,
+          "19": 0,
+          "20": 0,
+          "21": 0,
+          "22": 0,
+          "23": 0,
+          "24": 0,
+          "25": 0,
+          "26": 0,
+          "27": 0,
+          "28": 0,
+          "29": 0,
+          "30": 0,
+          "31": 0,
+          "32": 0,
+          "33": 0,
+          "34": 0,
+          "35": 0,
+          "36": 0,
+          "37": 0,
+          "38": 0,
+          "39": 0,
+          "40": 0,
+          "41": 0,
+          "42": 0,
+          "43": 0,
+          "44": 0,
+          "45": 0,
+          "46": 0,
+          "47": 0,
+          "48": 0
+        },
+        "wudaoPlacement": {
+          "1": 2,
+          "2": 1,
+          "3": 0.5,
+          "4": 0.5,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 0,
+          "18": 0,
+          "19": 0,
+          "20": 0,
+          "21": 0,
+          "22": 0,
+          "23": 0,
+          "24": 0,
+          "25": 0,
+          "26": 0,
+          "27": 0,
+          "28": 0,
+          "29": 0,
+          "30": 0,
+          "31": 0,
+          "32": 0,
+          "33": 0,
+          "34": 0,
+          "35": 0,
+          "36": 0,
+          "37": 0,
+          "38": 0,
+          "39": 0,
+          "40": 0,
+          "41": 0,
+          "42": 0,
+          "43": 0,
+          "44": 0,
+          "45": 0,
+          "46": 0,
+          "47": 0,
+          "48": 0
+        }
+      },
+      "tags": [
+        {
+          "name": "CN",
+          "color": "#f31b1b"
+        },
+        {
+          "name": "SEA",
+          "color": "#f0be0a"
+        },
+        {
+          "name": "AS",
+          "color": "#1549e5"
+        },
+        {
+          "name": "NA",
+          "color": "#2bc0d4"
+        }
+      ],
+      "tieBreak": {
+        "mp": [
+          {
+            "k": "carry",
+            "dir": "asc"
+          }
+        ],
+        "points": [
+          {
+            "k": "carry",
+            "dir": "asc"
+          },
+          {
+            "k": "firstScore",
+            "dir": "asc"
+          },
+          {
+            "k": "kills",
+            "dir": "desc"
+          },
+          {
+            "k": "bestScore",
+            "dir": "desc"
+          },
+          {
+            "k": "bestKills",
+            "dir": "desc"
+          },
+          {
+            "k": "lastScore",
+            "dir": "desc"
+          },
+          {
+            "k": "lastKills",
+            "dir": "desc"
+          },
+          {
+            "k": "lastPlace",
+            "dir": "asc"
+          }
+        ]
+      }
+    }
+  ],
+  "activeEventId": "id-mw6bqlt3-wl85z0"
+}

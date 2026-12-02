@@ -1,0 +1,1542 @@
+{
+  "events": [
+    {
+      "bp": {
+        "cfg": {
+          "scope": "order",
+          "simu": false,
+          "soloLimit": 2,
+          "soloMinDistinct": 3,
+          "soloMaxTwice": 1,
+          "soloUnique": true,
+          "trioStart": 0,
+          "trioUnique": false,
+          "trioTeamCosts": {
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 3,
+            "5": 0,
+            "6": 0
+          },
+          "trioSameGameCosts": {
+            "1": 0,
+            "2": 0,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2
+          }
+        },
+        "games": {
+          "id-mx301ir8-zccm1w": {
+            "picks": [
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 0,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 1,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 2,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 0,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 1,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 2,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 0,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 1,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 8
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 9
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 10
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 11
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 12
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 0,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 13
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 1,
+                "heroId": 1000001,
+                "cost": 0,
+                "step": 14
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 2,
+                "heroId": 1000022,
+                "cost": 0,
+                "step": 15
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 0,
+                "heroId": 1000004,
+                "cost": 0,
+                "step": 16
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 1,
+                "heroId": 1000018,
+                "cost": 0,
+                "step": 17
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 18
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 0,
+                "heroId": 1000018,
+                "cost": 0,
+                "step": 19
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 1,
+                "heroId": 1000004,
+                "cost": 0,
+                "step": 20
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 21
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 0,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 22
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 1,
+                "heroId": 1000022,
+                "cost": 0,
+                "step": 23
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 24
+              }
+            ],
+            "order": [
+              "id-mx0cy6jw-gf38xs",
+              "id-mx0cy6jw-1lad3a",
+              "id-mx0cy6jw-yrp92t",
+              "id-mx0cy6jw-cq2i9d",
+              "id-mx0cy6jw-5x6q81",
+              "id-mx0cy6jw-g0a4em",
+              "id-mx0cy6jw-tkdb9y",
+              "id-mx0cy6jw-ti90rg"
+            ],
+            "groups": [
+              [
+                "id-mx0cy6jw-gf38xs",
+                "id-mx0cy6jw-1lad3a"
+              ],
+              [
+                "id-mx0cy6jw-yrp92t",
+                "id-mx0cy6jw-cq2i9d"
+              ],
+              [
+                "id-mx0cy6jw-5x6q81",
+                "id-mx0cy6jw-g0a4em"
+              ],
+              [
+                "id-mx0cy6jw-tkdb9y",
+                "id-mx0cy6jw-ti90rg"
+              ]
+            ]
+          },
+          "id-mx301jdu-30cq68": {
+            "picks": [
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 0,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 1,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 2,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 0,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 1,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 2,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 8
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 9
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 10
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 11
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 12
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 0,
+                "heroId": 1000018,
+                "cost": 0,
+                "step": 13
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 1,
+                "heroId": 1000004,
+                "cost": 0,
+                "step": 14
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 15
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 0,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 16
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 1,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 17
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 2,
+                "heroId": 1000074,
+                "cost": 0,
+                "step": 18
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 0,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 19
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 1,
+                "heroId": 1000022,
+                "cost": 0,
+                "step": 20
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 2,
+                "heroId": 1000001,
+                "cost": 0,
+                "step": 21
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 0,
+                "heroId": 1000074,
+                "cost": 0,
+                "step": 22
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 1,
+                "heroId": 1000018,
+                "cost": 0,
+                "step": 23
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 2,
+                "heroId": 1000004,
+                "cost": 0,
+                "step": 24
+              }
+            ],
+            "order": [
+              "id-mx0cy6jw-yrp92t",
+              "id-mx0cy6jw-cq2i9d",
+              "id-mx0cy6jw-5x6q81",
+              "id-mx0cy6jw-g0a4em",
+              "id-mx0cy6jw-tkdb9y",
+              "id-mx0cy6jw-ti90rg",
+              "id-mx0cy6jw-gf38xs",
+              "id-mx0cy6jw-1lad3a"
+            ],
+            "groups": [
+              [
+                "id-mx0cy6jw-yrp92t",
+                "id-mx0cy6jw-cq2i9d"
+              ],
+              [
+                "id-mx0cy6jw-5x6q81",
+                "id-mx0cy6jw-g0a4em"
+              ],
+              [
+                "id-mx0cy6jw-tkdb9y",
+                "id-mx0cy6jw-ti90rg"
+              ],
+              [
+                "id-mx0cy6jw-gf38xs",
+                "id-mx0cy6jw-1lad3a"
+              ]
+            ]
+          },
+          "id-mx301jvb-58akqw": {
+            "picks": [
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 0,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 1,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 2,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 0,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 1,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 2,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 10
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 11
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 12
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 0,
+                "heroId": 1000011,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 1,
+                "heroId": 1000074,
+                "cost": 0,
+                "step": 8
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 2,
+                "heroId": 1000015,
+                "cost": 0,
+                "step": 9
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 13
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 14
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 15
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 16
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 17
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 18
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 0,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 19
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 1,
+                "heroId": 1000022,
+                "cost": 0,
+                "step": 20
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 21
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 0,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 22
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 1,
+                "heroId": 1000015,
+                "cost": 0,
+                "step": 23
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 24
+              }
+            ],
+            "order": [
+              "id-mx0cy6jw-5x6q81",
+              "id-mx0cy6jw-g0a4em",
+              "id-mx0cy6jw-tkdb9y",
+              "id-mx0cy6jw-ti90rg",
+              "id-mx0cy6jw-gf38xs",
+              "id-mx0cy6jw-1lad3a",
+              "id-mx0cy6jw-yrp92t",
+              "id-mx0cy6jw-cq2i9d"
+            ],
+            "groups": [
+              [
+                "id-mx0cy6jw-5x6q81",
+                "id-mx0cy6jw-g0a4em"
+              ],
+              [
+                "id-mx0cy6jw-tkdb9y",
+                "id-mx0cy6jw-ti90rg"
+              ],
+              [
+                "id-mx0cy6jw-gf38xs",
+                "id-mx0cy6jw-1lad3a"
+              ],
+              [
+                "id-mx0cy6jw-yrp92t",
+                "id-mx0cy6jw-cq2i9d"
+              ]
+            ]
+          },
+          "id-mx301le2-pcp9wf": {
+            "picks": [
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 0,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 1
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 1,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 2
+              },
+              {
+                "compId": "id-mx0cy6jw-tkdb9y",
+                "slot": 2,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 3
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 0,
+                "heroId": 1000029,
+                "cost": 0,
+                "step": 4
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 1,
+                "heroId": 1000023,
+                "cost": 0,
+                "step": 5
+              },
+              {
+                "compId": "id-mx0cy6jw-ti90rg",
+                "slot": 2,
+                "heroId": 1000017,
+                "cost": 0,
+                "step": 6
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 7
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 8
+              },
+              {
+                "compId": "id-mx0cy6jw-gf38xs",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 9
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 0,
+                "heroId": 1000007,
+                "cost": 0,
+                "step": 10
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 1,
+                "heroId": 1000005,
+                "cost": 0,
+                "step": 11
+              },
+              {
+                "compId": "id-mx0cy6jw-1lad3a",
+                "slot": 2,
+                "heroId": 1000032,
+                "cost": 0,
+                "step": 12
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 0,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 13
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 1,
+                "heroId": 1000022,
+                "cost": 0,
+                "step": 14
+              },
+              {
+                "compId": "id-mx0cy6jw-yrp92t",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 15
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 0,
+                "heroId": 1000003,
+                "cost": 0,
+                "step": 16
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 1,
+                "heroId": 1000015,
+                "cost": 0,
+                "step": 17
+              },
+              {
+                "compId": "id-mx0cy6jw-cq2i9d",
+                "slot": 2,
+                "heroId": 1000027,
+                "cost": 0,
+                "step": 18
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 0,
+                "heroId": 1000074,
+                "cost": 0,
+                "step": 19
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 1,
+                "heroId": 1000018,
+                "cost": 0,
+                "step": 20
+              },
+              {
+                "compId": "id-mx0cy6jw-5x6q81",
+                "slot": 2,
+                "heroId": 1000004,
+                "cost": 0,
+                "step": 21
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 0,
+                "heroId": 1000011,
+                "cost": 0,
+                "step": 22
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 1,
+                "heroId": 1000024,
+                "cost": 0,
+                "step": 23
+              },
+              {
+                "compId": "id-mx0cy6jw-g0a4em",
+                "slot": 2,
+                "heroId": 1000074,
+                "cost": 0,
+                "step": 24
+              }
+            ],
+            "order": [
+              "id-mx0cy6jw-tkdb9y",
+              "id-mx0cy6jw-ti90rg",
+              "id-mx0cy6jw-gf38xs",
+              "id-mx0cy6jw-1lad3a",
+              "id-mx0cy6jw-yrp92t",
+              "id-mx0cy6jw-cq2i9d",
+              "id-mx0cy6jw-5x6q81",
+              "id-mx0cy6jw-g0a4em"
+            ],
+            "groups": [
+              [
+                "id-mx0cy6jw-tkdb9y",
+                "id-mx0cy6jw-ti90rg"
+              ],
+              [
+                "id-mx0cy6jw-gf38xs",
+                "id-mx0cy6jw-1lad3a"
+              ],
+              [
+                "id-mx0cy6jw-yrp92t",
+                "id-mx0cy6jw-cq2i9d"
+              ],
+              [
+                "id-mx0cy6jw-5x6q81",
+                "id-mx0cy6jw-g0a4em"
+              ]
+            ]
+          },
+          "id-mx301miu-eimt8b": {
+            "picks": [],
+            "order": [
+              "id-mx0cy6jw-gf38xs",
+              "id-mx0cy6jw-1lad3a",
+              "id-mx0cy6jw-yrp92t",
+              "id-mx0cy6jw-cq2i9d",
+              "id-mx0cy6jw-5x6q81",
+              "id-mx0cy6jw-g0a4em",
+              "id-mx0cy6jw-tkdb9y",
+              "id-mx0cy6jw-ti90rg"
+            ],
+            "groups": [
+              [
+                "id-mx0cy6jw-gf38xs",
+                "id-mx0cy6jw-1lad3a"
+              ],
+              [
+                "id-mx0cy6jw-yrp92t",
+                "id-mx0cy6jw-cq2i9d"
+              ],
+              [
+                "id-mx0cy6jw-5x6q81",
+                "id-mx0cy6jw-g0a4em"
+              ],
+              [
+                "id-mx0cy6jw-tkdb9y",
+                "id-mx0cy6jw-ti90rg"
+              ]
+            ]
+          }
+        },
+        "groupCount": 4,
+        "mirrors": [
+          {
+            "matchId": "id-mx301miu-eimt8b",
+            "heroes": [
+              1000003,
+              1000015,
+              1000027
+            ]
+          }
+        ],
+        "order": [
+          "id-mx0cy6jw-g0a4em",
+          "id-mx0cy6jw-tkdb9y",
+          "id-mx0cy6jw-ti90rg",
+          "id-mx0cy6jw-cq2i9d",
+          "id-mx0cy6jw-gf38xs",
+          "id-mx0cy6jw-1lad3a",
+          "id-mx0cy6jw-yrp92t",
+          "id-mx0cy6jw-5x6q81"
+        ],
+        "preset": "points",
+        "trioGroupSize": 2,
+        "trioGroups": [
+          [
+            "id-mx0cy6jw-gf38xs",
+            "id-mx0cy6jw-1lad3a"
+          ],
+          [
+            "id-mx0cy6jw-yrp92t",
+            "id-mx0cy6jw-cq2i9d"
+          ],
+          [
+            "id-mx0cy6jw-5x6q81",
+            "id-mx0cy6jw-g0a4em"
+          ],
+          [
+            "id-mx0cy6jw-tkdb9y",
+            "id-mx0cy6jw-ti90rg"
+          ]
+        ],
+        "v": 1
+      },
+      "compStyles": [],
+      "competitors": [
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-g0a4em",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/xkg.webp",
+          "members": [
+            "TuTyc",
+            "Junxian",
+            "zxl",
+            "ZIHANG"
+          ],
+          "name": "XKG",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-tkdb9y",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/chengdu-gg.webp",
+          "members": [
+            "330",
+            "Lxm",
+            "Cjs",
+            "Yuyi"
+          ],
+          "name": "CD.GG",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-ti90rg",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/oug.webp",
+          "members": [
+            "7N",
+            "peak",
+            "BabyYu",
+            "duck"
+          ],
+          "name": "OUG",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-cq2i9d",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/wfg.webp",
+          "members": [
+            "XiaoWen",
+            "Mist",
+            "Water"
+          ],
+          "name": "WFG",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-gf38xs",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/yzg.webp",
+          "members": [
+            "QGG",
+            "kuku2",
+            "17s"
+          ],
+          "name": "YZG",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-1lad3a",
+          "logo": "assets/logos/2026FALL_NBPL_LOGOS/fpx-zq.webp",
+          "members": [
+            "Z11",
+            "Xint",
+            "Js1"
+          ],
+          "name": "FPX.ZQ",
+          "tag": "CN"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-yrp92t",
+          "logo": "assets/logos/2026JCUP_LOGOS/hex.png",
+          "members": [
+            "Sachiko",
+            "LLExNN",
+            "Woowie",
+            "Korn"
+          ],
+          "name": "HEX",
+          "tag": "EU"
+        },
+        {
+          "carry": 0,
+          "group": null,
+          "id": "id-mx0cy6jw-5x6q81",
+          "logo": "assets/logos/2026JCUP_LOGOS/hyw.png",
+          "members": [
+            "Windy",
+            "Taliska",
+            "God7"
+          ],
+          "name": "HYW",
+          "tag": "EU"
+        }
+      ],
+      "groups": [],
+      "id": "id-mw6c70nf-is7dyo",
+      "lb": {
+        "order": [
+          "rank",
+          "group",
+          "tag",
+          "name",
+          "carry",
+          "games",
+          "total",
+          "mp"
+        ],
+        "show": {
+          "rank": true,
+          "group": true,
+          "tag": true,
+          "name": true,
+          "carry": true,
+          "games": true,
+          "total": true,
+          "mp": true
+        },
+        "width": {
+          "rank": 44,
+          "group": 40,
+          "tag": 76,
+          "name": 0,
+          "carry": 56,
+          "games": 0,
+          "total": 68,
+          "mp": 140
+        },
+        "logo": true,
+        "hideMembers": false,
+        "showTitle": true,
+        "title": "",
+        "titleEn": "",
+        "mapNames": false,
+        "cell": {
+          "py": 8,
+          "px": 8,
+          "fs": 14
+        }
+      },
+      "locked": true,
+      "manualOrder": [],
+      "matchPoint": {
+        "bonusEnabled": true,
+        "bonusStep": 1,
+        "championOverride": null,
+        "enabled": false,
+        "maxMatches": 8,
+        "sameGameCanWin": false,
+        "threshold": 36
+      },
+      "matchTie": [
+        {
+          "k": "kill",
+          "dir": "desc"
+        },
+        {
+          "k": "place",
+          "dir": "asc"
+        }
+      ],
+      "matches": [
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mx301ir8-zccm1w",
+          "map": "聚窟州·早晨",
+          "mvp": {
+            "compId": "id-mx0cy6jw-tkdb9y",
+            "member": "Lxm"
+          },
+          "name": "",
+          "results": {
+            "id-mx0cy6jw-1lad3a": {
+              "kills": 6,
+              "placement": 2
+            },
+            "id-mx0cy6jw-5x6q81": {
+              "kills": 4,
+              "placement": 5
+            },
+            "id-mx0cy6jw-cq2i9d": {
+              "kills": 0,
+              "placement": 6
+            },
+            "id-mx0cy6jw-g0a4em": {
+              "kills": 4,
+              "placement": 3
+            },
+            "id-mx0cy6jw-gf38xs": {
+              "kills": 10,
+              "placement": 4
+            },
+            "id-mx0cy6jw-ti90rg": {
+              "kills": 6,
+              "placement": 8
+            },
+            "id-mx0cy6jw-tkdb9y": {
+              "kills": 11,
+              "placement": 1
+            },
+            "id-mx0cy6jw-yrp92t": {
+              "kills": 2,
+              "placement": 7
+            }
+          },
+          "type": "tianti",
+          "topPick": null,
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mx301jdu-30cq68",
+          "map": "火罗国·阴天",
+          "mvp": {
+            "compId": "id-mx0cy6jw-tkdb9y",
+            "member": "Cjs"
+          },
+          "name": "",
+          "results": {
+            "id-mx0cy6jw-1lad3a": {
+              "kills": 5,
+              "placement": 8
+            },
+            "id-mx0cy6jw-5x6q81": {
+              "kills": 4,
+              "placement": 7
+            },
+            "id-mx0cy6jw-cq2i9d": {
+              "kills": 3,
+              "placement": 5
+            },
+            "id-mx0cy6jw-g0a4em": {
+              "kills": 4,
+              "placement": 2
+            },
+            "id-mx0cy6jw-gf38xs": {
+              "kills": 5,
+              "placement": 6
+            },
+            "id-mx0cy6jw-ti90rg": {
+              "kills": 12,
+              "placement": 4
+            },
+            "id-mx0cy6jw-tkdb9y": {
+              "kills": 18,
+              "placement": 1
+            },
+            "id-mx0cy6jw-yrp92t": {
+              "kills": 3,
+              "placement": 3
+            }
+          },
+          "type": "tianti",
+          "topPick": null,
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mx301jvb-58akqw",
+          "map": "龙隐洞天·朝露",
+          "mvp": {
+            "compId": "id-mx0cy6jw-cq2i9d",
+            "member": "XiaoWen"
+          },
+          "name": "",
+          "results": {
+            "id-mx0cy6jw-1lad3a": {
+              "kills": 0,
+              "placement": 7
+            },
+            "id-mx0cy6jw-5x6q81": {
+              "kills": 3,
+              "placement": 4
+            },
+            "id-mx0cy6jw-cq2i9d": {
+              "kills": 22,
+              "placement": 1
+            },
+            "id-mx0cy6jw-g0a4em": {
+              "kills": 11,
+              "placement": 2
+            },
+            "id-mx0cy6jw-gf38xs": {
+              "kills": 10,
+              "placement": 6
+            },
+            "id-mx0cy6jw-ti90rg": {
+              "kills": 6,
+              "placement": 3
+            },
+            "id-mx0cy6jw-tkdb9y": {
+              "kills": 0,
+              "placement": 5
+            },
+            "id-mx0cy6jw-yrp92t": {
+              "kills": 0,
+              "placement": 8
+            }
+          },
+          "type": "tianti",
+          "topPick": null,
+          "typedRank": false
+        },
+        {
+          "finished": false,
+          "groups": [],
+          "id": "id-mx301le2-pcp9wf",
+          "map": "聚窟州·正午",
+          "mvp": {
+            "compId": "id-mx0cy6jw-cq2i9d",
+            "member": "XiaoWen"
+          },
+          "name": "",
+          "results": {
+            "id-mx0cy6jw-1lad3a": {
+              "kills": 6,
+              "placement": 7
+            },
+            "id-mx0cy6jw-5x6q81": {
+              "kills": 2,
+              "placement": 3
+            },
+            "id-mx0cy6jw-cq2i9d": {
+              "kills": 15,
+              "placement": 1
+            },
+            "id-mx0cy6jw-g0a4em": {
+              "kills": 6,
+              "placement": 5
+            },
+            "id-mx0cy6jw-gf38xs": {
+              "kills": 7,
+              "placement": 6
+            },
+            "id-mx0cy6jw-ti90rg": {
+              "kills": 11,
+              "placement": 4
+            },
+            "id-mx0cy6jw-tkdb9y": {
+              "kills": 8,
+              "placement": 2
+            },
+            "id-mx0cy6jw-yrp92t": {
+              "kills": 3,
+              "placement": 8
+            }
+          },
+          "type": "tianti",
+          "topPick": null,
+          "typedRank": false
+        },
+        {
+          "groups": [],
+          "id": "id-mx301miu-eimt8b",
+          "map": "火罗国·星夜",
+          "name": "",
+          "results": {
+            "id-mx0cy6jw-5x6q81": {
+              "kills": 0,
+              "placement": 8
+            },
+            "id-mx0cy6jw-g0a4em": {
+              "kills": 11,
+              "placement": 2
+            },
+            "id-mx0cy6jw-tkdb9y": {
+              "kills": 8,
+              "placement": 6
+            },
+            "id-mx0cy6jw-ti90rg": {
+              "kills": 21,
+              "placement": 1
+            },
+            "id-mx0cy6jw-cq2i9d": {
+              "kills": 5,
+              "placement": 3
+            },
+            "id-mx0cy6jw-gf38xs": {
+              "kills": 6,
+              "placement": 4
+            },
+            "id-mx0cy6jw-1lad3a": {
+              "kills": 4,
+              "placement": 5
+            },
+            "id-mx0cy6jw-yrp92t": {
+              "kills": 6,
+              "placement": 7
+            }
+          },
+          "type": "tianti",
+          "topPick": null,
+          "finished": false,
+          "mvp": {
+            "compId": "id-mx0cy6jw-ti90rg",
+            "member": "BabyYu"
+          },
+          "typedRank": false
+        }
+      ],
+      "mode": "trio",
+      "name": "2026劫杯小组赛三排A组",
+      "nameEn": "2026 J Cup Group Stage Trios Group A",
+      "notes": "",
+      "notesEn": "",
+      "rankStyles": [
+        {
+          "from": 5,
+          "to": 8,
+          "color": "#8a93a3"
+        }
+      ],
+      "scoring": {
+        "killCoef": {
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1
+        },
+        "killPoints": 1,
+        "placement": {
+          "1": 4,
+          "2": 2,
+          "3": 1,
+          "4": 1,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 0,
+          "18": 0,
+          "19": 0,
+          "20": 0,
+          "21": 0,
+          "22": 0,
+          "23": 0,
+          "24": 0,
+          "25": 0,
+          "26": 0,
+          "27": 0,
+          "28": 0,
+          "29": 0,
+          "30": 0,
+          "31": 0,
+          "32": 0,
+          "33": 0,
+          "34": 0,
+          "35": 0,
+          "36": 0,
+          "37": 0,
+          "38": 0,
+          "39": 0,
+          "40": 0,
+          "41": 0,
+          "42": 0,
+          "43": 0,
+          "44": 0,
+          "45": 0,
+          "46": 0,
+          "47": 0,
+          "48": 0
+        },
+        "wudaoPlacement": {
+          "1": 8,
+          "2": 4,
+          "3": 2,
+          "4": 2,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 0,
+          "10": 0,
+          "11": 0,
+          "12": 0,
+          "13": 0,
+          "14": 0,
+          "15": 0,
+          "16": 0,
+          "17": 0,
+          "18": 0,
+          "19": 0,
+          "20": 0,
+          "21": 0,
+          "22": 0,
+          "23": 0,
+          "24": 0,
+          "25": 0,
+          "26": 0,
+          "27": 0,
+          "28": 0,
+          "29": 0,
+          "30": 0,
+          "31": 0,
+          "32": 0,
+          "33": 0,
+          "34": 0,
+          "35": 0,
+          "36": 0,
+          "37": 0,
+          "38": 0,
+          "39": 0,
+          "40": 0,
+          "41": 0,
+          "42": 0,
+          "43": 0,
+          "44": 0,
+          "45": 0,
+          "46": 0,
+          "47": 0,
+          "48": 0
+        }
+      },
+      "tags": [
+        {
+          "name": "CN",
+          "color": "#f31b1b"
+        },
+        {
+          "name": "EU",
+          "color": "#89f505"
+        }
+      ],
+      "tieBreak": {
+        "mp": [
+          {
+            "k": "carry",
+            "dir": "asc"
+          }
+        ],
+        "points": [
+          {
+            "k": "carry",
+            "dir": "asc"
+          },
+          {
+            "k": "kills",
+            "dir": "desc"
+          },
+          {
+            "k": "bestScore",
+            "dir": "desc"
+          },
+          {
+            "k": "bestKills",
+            "dir": "desc"
+          },
+          {
+            "k": "lastScore",
+            "dir": "desc"
+          },
+          {
+            "k": "lastKills",
+            "dir": "desc"
+          },
+          {
+            "k": "lastPlace",
+            "dir": "asc"
+          }
+        ]
+      }
+    }
+  ],
+  "activeEventId": "id-mw6c70nf-is7dyo"
+}
