@@ -1807,6 +1807,7 @@
   <button id="public-delete-btn" class="ghost hidden" onclick="deletePublicEvent()">删除</button>
   <button id="library-btn" class="ghost hidden" onclick="openPublicModal()">公开赛事</button>
   <button id="account-btn" class="ghost hidden" onclick="openAccountModal()">会员登录</button>
+  <button id="api-refresh-btn" class="ghost hidden" onclick="refreshApiCache()" title="更新赛事列表和全量 MVP 缓存">刷新 API</button>
   <span id="sync-status" class="sync-chip hidden"></span>
   <button id="lang-btn" class="ghost" data-noi18n onclick="toggleLang()" title="Switch to English">EN</button>
   <button id="topbar-toggle" class="ghost tiny" onclick="toggleTopbar()" title="收起顶部导航">收起导航 ▴</button>
@@ -13896,9 +13897,11 @@ function retryCloud() {
 function updateCloudChrome(ev) {
   updateLpExportEntry();
   const enabled = cloud.status !== 'disabled';
+  const realUser = !!(cloud.uid && !cloud.anonymous);
   const libBtn = document.getElementById('library-btn');
   const emptyBtn = document.getElementById('empty-library-btn');
   const accBtn = document.getElementById('account-btn');
+  const apiBtn = document.getElementById('api-refresh-btn');
   const chip = document.getElementById('sync-status');
   const localView = appView === 'local';
   if (libBtn) {
@@ -13906,10 +13909,12 @@ function updateCloudChrome(ev) {
     libBtn.textContent = '公开赛事';
   }
   if (emptyBtn) emptyBtn.classList.toggle('hidden', !(enabled && localView));
+  if (apiBtn) {
+    apiBtn.classList.toggle('hidden', !(enabled && realUser && (cloud.editor || cloud.admin)));
+  }
   if (accBtn) {
     accBtn.classList.toggle('hidden', !enabled);
     if (enabled) {
-      const realUser = cloud.uid && !cloud.anonymous;
       accBtn.textContent = realUser
         ? (cloud.admin ? '管理员' : (cloud.editor ? '会员' : '待授权'))
         : '会员登录';
@@ -13938,6 +13943,38 @@ function updateCloudChrome(ev) {
   if (link && link.hidden && text === '已同步') text = '已同步 · 已隐藏';
   chip.textContent = text;
   chip.className = cls;
+}
+
+let apiRefreshBusy = false;
+async function refreshApiCache() {
+  if (apiRefreshBusy) return;
+  if (!(cloud.app && cloud.uid && !cloud.anonymous && (cloud.editor || cloud.admin))) {
+    alert('只有已授权的会员可以刷新数据接口。');
+    return;
+  }
+  const btn = document.getElementById('api-refresh-btn');
+  apiRefreshBusy = true;
+  if (btn) { btn.disabled = true; btn.textContent = '刷新中…'; }
+  try {
+    const res = await cloud.app.callFunction({ name: 'buildApiCache', data: {} });
+    const out = (res && res.result !== undefined) ? res.result : res;
+    if (out && out.ok) {
+      const c = out.counts || {};
+      showToast('API 缓存已更新：' + (c.events || 0) + ' 场赛事 · ' +
+        (c.matches || 0) + ' 局 · ' + (c.mvps || 0) + ' 条 MVP');
+    } else {
+      const raw = out && out.error;
+      const msg = raw === 'unauthorized'
+        ? '没有权限，请确认已登录并获得会员授权。'
+        : (raw || '云函数未部署或没有权限');
+      alert('刷新 API 失败：' + msg);
+    }
+  } catch (e) {
+    alert('刷新 API 失败：' + errText(e));
+  } finally {
+    apiRefreshBusy = false;
+    if (btn) { btn.disabled = false; btn.textContent = '刷新 API'; }
+  }
 }
 
 function renderLinkedLocalBanner(ev, link) {
@@ -19269,6 +19306,12 @@ const EN = {
   '赛事库': 'Event Library',
   '公开赛事库': 'Public Event Library',
   '公开赛事': 'Public Events',
+  '刷新 API': 'Refresh API',
+  '刷新中…': 'Refreshing…',
+  '更新赛事列表和全量 MVP 缓存': 'Refresh the event list and all-MVP cache',
+  '只有已授权的会员可以刷新数据接口。': 'Only authorized members can refresh the API cache.',
+  '没有权限，请确认已登录并获得会员授权。': 'Permission denied. Make sure you are signed in as an authorized member.',
+  '云函数未部署或没有权限': 'The cloud function is not deployed or permission is missing.',
   '公共赛事': 'Public Events',
   '本地计分台': 'Local Station',
   '历史赛事': 'Event History',
@@ -19661,6 +19704,10 @@ const EN = {
 /* 前序积分带入句子里的单位：值恰为 1 时用单数 pt */
 function enPts(n) { return String(n) === '1' ? ' pt' : ' pts'; }
 const EN_RULES = [
+  /* ---- 数据接口缓存 ---- */
+  [ /^API 缓存已更新：(\d+) 场赛事 · (\d+) 局 · (\d+) 条 MVP$/,
+    m => 'API cache updated: ' + m[1] + ' events · ' + m[2] + ' matches · ' + m[3] + ' MVPs' ],
+  [ /^刷新 API 失败：(.*)$/, m => 'API refresh failed: ' + m[1] ],
   /* ---- BP 动态文案 ---- */
   [ /^第 (\d+) 局 · (未分组|(\d+) 组) · (\d+) (人|队)$/, m =>
       'Game ' + m[1] + ' · ' +

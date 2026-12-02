@@ -339,14 +339,15 @@
 线上提供只读 JSON 接口，供其它网站、机器人或数据表直接读取。数据来自 CloudBase 公开赛事库：
 
 - **单场详情是实时的**：`/api/v1/events/{docId}.json` 由 Pages Function 直接读取 CloudBase 并计算积分榜、逐局成绩和 MVP，约 30 秒缓存；也接受赛事 ID（`id-...`）。
-- **赛事列表 / 全部 MVP / 接口索引是快照**：Cloudflare 免费版 Pages Functions 每次请求只有 10ms CPU，遍历全部赛事会超限，所以这三个文件由 `scripts/build_api_live.py` 从 CloudBase 生成，部署前运行即可刷新。
+- **赛事列表 / 全部 MVP / 接口索引读 CloudBase 缓存**：已登录的会员/管理员在顶栏点「刷新 API」会调用 CloudBase 云函数 `buildApiCache`，把完整列表、MVP 汇总和索引写进 `app_config` 的 `api_cache_*` 文档；Pages Function 只读这个缓存，CPU 很低，不需要升级 Cloudflare 付费版。
+- 缓存不存在或 CloudBase 不可用时，三个列表接口自动回退到仓库里的静态快照。
 
 | 地址 | 内容 | 数据源 |
 | --- | --- | --- |
-| `https://jiestandings.com/api/v1/index.json` | 接口说明、版本、赛事 / 对局 / MVP 数量 | 快照 |
-| `https://jiestandings.com/api/v1/events.json` | 全部赛事摘要：名称、模式、文件夹、参赛人数、局数、冠军、详情链接 | 快照 |
+| `https://jiestandings.com/api/v1/index.json` | 接口说明、版本、赛事 / 对局 / MVP 数量 | CloudBase 缓存 |
+| `https://jiestandings.com/api/v1/events.json` | 全部赛事摘要：名称、模式、文件夹、参赛人数、局数、冠军、详情链接 | CloudBase 缓存 |
 | `https://jiestandings.com/api/v1/events/{docId}.json` | 单场赛事完整数据：参赛者、最终积分榜、逐局成绩、单局最高分、MVP、赛点与冠军 | **实时** |
-| `https://jiestandings.com/api/v1/mvps.json` | 所有单局战神 / 武道冠军（待裁定场次单独列出） | 快照 |
+| `https://jiestandings.com/api/v1/mvps.json` | 所有单局战神 / 武道冠军（待裁定场次单独列出） | CloudBase 缓存 |
 
 ```js
 const list = await fetch('https://jiestandings.com/api/v1/events.json').then(r => r.json());
@@ -359,9 +360,15 @@ console.log(detail.event.name, detail.standings[0].name, detail.standings[0].tot
 - `mvp` 是该局最高分对应的「战神 / 武道冠军」，三排会带上选中的队员；最高分并列未裁定时为 `pending`。
 - 所有积分保留一位小数，`matchNumber` 从 1 开始。`docId` 是公开库文档 ID，`eventId` 是赛事自身的 ID。
 - 隐藏赛事、`赛事数据/测试数据/` 和没有参赛者的空壳赛事不会进入接口。
-- 快照刷新：`python scripts/build_api_live.py`（匿名只读 CloudBase，不需要密钥）。CloudBase 临时不可用时，单场详情会回退到快照，响应头带 `X-API-Source: snapshot`。
+- 刷新缓存：登录后点顶栏 **「刷新 API」**（只有已授权会员/管理员可见）。成功后会显示赛事 / 对局 / MVP 数量；列表接口通常 30 秒内切换。
+- 云函数代码在 `cloud-functions/buildApiCache/`，部署命令（一次性）：
+  ```bash
+  npx --yes --package @cloudbase/cli@3.9.5 tcb login -e naraka-standings-d4eaz76c7a10f42
+  npx --yes --package @cloudbase/cli@3.9.5 tcb fn deploy buildApiCache -e naraka-standings-d4eaz76c7a10f42 --force --install-dependency true
+  ```
+- 静态快照仍由 `python scripts/build_api_live.py` 生成，用于首次部署、CloudBase 故障和本机静态测试；日常不需要再手动跑。
 - 实时详情依赖 Pages Functions：请从仓库根目录用 `npx wrangler pages deploy .` 部署；在 Cloudflare 控制台拖拽上传不会带上 Function，此时详情也只会返回上次生成的快照。
-- `scripts/build_api.py` 仍保留为完全离线的备用生成器（从 `赛事数据/` 读取），会覆盖实时快照，平时不需要运行。
+- `scripts/build_api.py` 仍保留为完全离线的备用生成器（从 `赛事数据/` 读取），会覆盖静态快照，平时不需要运行。
 
 ## Liquipedia API 工具
 

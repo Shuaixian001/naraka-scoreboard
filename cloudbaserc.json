@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.cloudbase.net/cloudbaserc.schema.json",
+  "envId": "naraka-standings-d4eaz76c7a10f42",
+  "functionRoot": "cloud-functions",
+  "functions": [
+    {
+      "name": "buildApiCache",
+      "runtime": "Nodejs20.19",
+      "handler": "index.main",
+      "timeout": 60,
+      "memorySize": 256,
+      "installDependency": true,
+      "description": "刷新 jiestandings 数据接口缓存"
+    }
+  ]
+}
