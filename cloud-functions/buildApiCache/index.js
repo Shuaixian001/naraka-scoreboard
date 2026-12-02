@@ -874,6 +874,7 @@ function buildEventPayload(rawEvent, doc, vis, folder) {
     rev: Number(doc.rev || 0) || 0,
     publishedAt: isoFromCloud(doc.publishedAt),
     apiUrl: SITE_URL + '/api/v1/events/' + String(doc._id || '') + '.json',
+    aiUrl: SITE_URL + '/api/v1/events/' + String(doc._id || '') + '.json?view=ai',
   };
   return { payload, summary, mvps, pending };
 }
@@ -1102,6 +1103,7 @@ async function buildCache(db) {
     notes: [
       '列表 / MVP / 索引来自会员手动刷新的 CloudBase 缓存。',
       '单场详情 /api/v1/events/{docId}.json 始终实时读取 CloudBase。',
+      '在详情地址后加 ?view=ai 可获取适合 AI 读取的精简结构（字段见 fieldGuide）。',
       '隐藏赛事和没有参赛者的空壳赛事不会返回。',
     ],
   };

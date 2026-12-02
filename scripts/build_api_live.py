@@ -225,6 +225,7 @@ def main():
         summary['publishedAt'] = published_at
         summary['order'] = order
         summary['apiUrl'] = f'{SITE_URL}/api/v1/events/{doc_id}.json'
+        summary['aiUrl'] = f'{SITE_URL}/api/v1/events/{doc_id}.json?view=ai'
 
         for entry in mvps:
             entry['eventId'] = event_id_field

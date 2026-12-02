@@ -333,8 +333,19 @@ const list = await fetch('https://jiestandings.com/api/v1/events.json').then(r =
 const detail = await fetch(list.events[0].apiUrl).then(r => r.json());
 console.log(detail.event.name, detail.standings[0].name, detail.standings[0].totalPoints);
 // Per-match data lives in detail.matches: results, top score, mvp, match point state
+
+// Compact view for AI / quick lookup
+const ai = await fetch(list.events[0].aiUrl).then(r => r.json());
+console.log(ai.event.name, ai.standings[0].competitor, ai.games[0].mvp.name);
 ```
 
+- **Full detail** (`apiUrl`) contains every config, per-game standings row and match result. It is complete but verbose, and `name` appears on events, competitors and match notes.
+- **AI compact view** `/api/v1/events/{docId}.json?view=ai` (linked as `aiUrl`) keeps only the useful fields:
+  - `event.name`: event name
+  - `standings[].competitor` / `points` / `kills`: final rank, team/player, points, kills
+  - `games[].game` / `map` / `mvp.name`: game number, map, match MVP or Martial Artist champion
+  - `games[].results[].competitor` / `points`: per-game team/player results
+  - The response includes a `fieldGuide` explaining each key, so another AI can query `aiUrl` directly.
 - `standings` uses the same scoring as the site: carry-in, placement points, kill points and match-point bonuses; `matches[].results` holds each match's per-competitor results.
 - `mvp` is the MVP / Martial Artist champion derived from the match's highest score, with the selected player for trios. It is marked `pending` when a tie has not been resolved.
 - All points keep one decimal place; `matchNumber` starts at 1. `docId` is the public-library document ID; `eventId` is the event's own ID.

@@ -870,8 +870,91 @@ function buildEventPayload(rawEvent, doc, vis, folder) {
     rev: Number(doc.rev || 0) || 0,
     publishedAt: isoFromCloud(doc.publishedAt),
     apiUrl: SITE_URL + '/api/v1/events/' + String(doc._id || '') + '.json',
+    aiUrl: SITE_URL + '/api/v1/events/' + String(doc._id || '') + '.json?view=ai',
   };
   return { payload, summary, mvps, pending };
+}
+
+function compactPayload(payload) {
+  const ev = payload.event || {};
+  const champion = payload.champion || null;
+  const standings = (payload.standings || []).map(r => ({
+    rank: r.rank,
+    tied: r.tied,
+    competitor: r.name,
+    members: r.members || [],
+    points: r.totalPoints,
+    kills: r.kills,
+    played: r.played,
+    champion: !!r.isChampion,
+  }));
+  const games = (payload.matches || []).map(m => {
+    let mvp = null;
+    if (m.mvp) {
+      mvp = m.mvp.pending
+        ? { pending: true, label: m.mvp.label, tiedCompetitors: m.mvp.tiedCompetitorIds || [] }
+        : {
+            name: m.mvp.name,
+            competitor: m.mvp.competitor,
+            member: m.mvp.member,
+            label: m.mvp.label,
+            points: m.mvp.gamePoints,
+            kills: m.mvp.kills,
+            placement: m.mvp.placement,
+          };
+    }
+    return {
+      game: m.number,
+      label: m.label,
+      customName: m.name || null,
+      map: m.map,
+      type: m.type,
+      typeLabel: m.typeLabel,
+      mvp,
+      results: (m.results || []).map(r => ({
+        rank: r.rank,
+        competitor: r.name,
+        kills: r.kills,
+        placement: r.placement,
+        points: r.gamePoints,
+        cumulativePoints: r.cumulativePoints,
+      })),
+    };
+  });
+  const docId = ev.docId || '';
+  return {
+    apiVersion: payload.apiVersion,
+    generatedAt: payload.generatedAt,
+    view: 'ai',
+    event: {
+      name: ev.name,
+      nameEn: ev.nameEn,
+      mode: ev.mode,
+      modeLabel: ev.modeLabel,
+      folder: ev.folder,
+      champion: champion ? champion.name : null,
+      competitorId: champion ? champion.competitorId : null,
+      docId,
+      eventId: ev.eventId || ev.id,
+      updatedAt: ev.updatedAt,
+      fullUrl: SITE_URL + '/api/v1/events/' + docId + '.json',
+    },
+    standings,
+    games,
+    fieldGuide: {
+      'event.name': '赛事名称 / Event name',
+      'event.mode': 'solo=单排，trio=三排 / solo or trio',
+      'event.champion': '冠军队伍或选手 / Champion team or player',
+      'standings[].competitor': '队伍或选手名称 / Team or player name',
+      'standings[].points': '最终积分 / Final points',
+      'standings[].kills': '总击败数 / Total kills',
+      'games[].game': '第几局，从 1 开始 / Game number (1-based)',
+      'games[].map': '地图 / Map',
+      'games[].mvp.name': '本局战神或武道冠军显示名 / Match MVP or champion display name',
+      'games[].results[].competitor': '本局该队伍或选手名称 / Team or player in this game',
+      'games[].results[].points': '本局得分 / Points in this game',
+    },
+  };
 }
 
 
@@ -1039,7 +1122,7 @@ const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type',
-  'Access-Control-Expose-Headers': 'X-API-Source, X-API-Generated-At, X-API-Stale',
+  'Access-Control-Expose-Headers': 'X-API-Source, X-API-Generated-At, X-API-Stale, X-API-View',
 };
 
 function jsonResponse(body, status, extraHeaders) {
@@ -1105,12 +1188,15 @@ async function handle(request, env, params) {
   if (!item) return jsonResponse({ error: 'not_found', message: '赛事内容为空。' }, 404);
   const now = new Date().toISOString();
   item.payload.generatedAt = now;
+  const view = (url.searchParams.get('view') || '').toLowerCase();
+  const compact = view === 'ai' || view === 'brief';
   const headers = {
     'X-API-Source': found.stale ? 'cloudbase-cache' : 'cloudbase',
     'X-API-Generated-At': now,
   };
   if (found.stale) headers['X-API-Stale'] = '1';
-  const body = JSON.stringify(item.payload);
+  if (compact) headers['X-API-View'] = 'ai';
+  const body = JSON.stringify(compact ? compactPayload(item.payload) : item.payload);
   return new Response(request.method === 'HEAD' ? null : body, {
     status: 200,
     headers: {

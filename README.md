@@ -354,8 +354,20 @@ const list = await fetch('https://jiestandings.com/api/v1/events.json').then(r =
 const detail = await fetch(list.events[0].apiUrl).then(r => r.json());
 console.log(detail.event.name, detail.standings[0].name, detail.standings[0].totalPoints);
 // 单局数据在 detail.matches 里：结果、单局最高分、mvp、赛点状态
+
+// 给 AI / 快速查询用的精简视图
+const ai = await fetch(list.events[0].aiUrl).then(r => r.json());
+console.log(ai.event.name, ai.standings[0].competitor, ai.games[0].mvp.name);
 ```
 
+- **完整详情** `apiUrl` 包含全部配置、积分榜逐局数据和单局结果，适合程序完整读取；字段较多，且 `name` 会分别出现在赛事、队伍和对局备注上。
+- **AI 精简视图** `/api/v1/events/{docId}.json?view=ai`（列表里的 `aiUrl`）只保留有效信息：
+  - `event.name`：赛事名
+  - `standings[].competitor` / `points` / `kills`：最终排名、队伍/选手、总分、击败
+  - `games[].game` / `map` / `mvp.name`：第几局、地图、本局战神或武道冠军
+  - `games[].results[].competitor` / `points`：本局各队/选手及得分
+  - 响应内还有 `fieldGuide` 字段说明每个字段含义。
+  其他 AI 可以直接 `GET aiUrl`，不需要在完整详情里翻找。
 - `standings` 与站点用同一套规则计算：前序积分、名次分、击败分、赛点加成；`matches[].results` 是每一局的逐队成绩。
 - `mvp` 是该局最高分对应的「战神 / 武道冠军」，三排会带上选中的队员；最高分并列未裁定时为 `pending`。
 - 所有积分保留一位小数，`matchNumber` 从 1 开始。`docId` 是公开库文档 ID，`eventId` 是赛事自身的 ID。

@@ -916,6 +916,7 @@ def build_event_payload(ev, source_file, updated_at, folder):
         'mvpCount': len(mvp_entries), 'updatedAt': updated_at,
         'sourceFile': source_file,
         'apiUrl': SITE_URL.rstrip('/') + '/api/v1/events/' + ev['id'] + '.json',
+        'aiUrl': SITE_URL.rstrip('/') + '/api/v1/events/' + ev['id'] + '.json?view=ai',
     }
     return payload, summary, mvp_entries
 
